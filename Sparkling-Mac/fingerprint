@@ -1,0 +1,17 @@
+#!/usr/bin/python3 -I
+"""OpenSSH askpass helper. Never accepts a password or a changed fingerprint."""
+import os
+import re
+import sys
+from pathlib import Path
+
+prompt = sys.argv[1] if len(sys.argv) > 1 else ''
+found = re.search(r'fingerprint is:? (SHA256:[A-Za-z0-9+/]{43})(?=[.\s]|$)', prompt)
+if not found or 'continue connecting' not in prompt:
+    sys.exit(1)
+value = found[1]
+if value == os.environ.get('SPARK_APPROVED'):
+    print(value)
+else:
+    Path(os.environ['SPARK_CHALLENGE']).write_text(value)
+    print('no')

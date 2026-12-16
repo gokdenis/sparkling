@@ -1,0 +1,723 @@
+<!doctype html>
+<html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; img-src data:; base-uri 'none'; form-action 'none'">
+<title>Sparkling · Projects</title>
+<style>
+:root{
+ color-scheme:dark;--base:#18191b;--rail:#131416;--panel:#1e2022;--hover:#27292c;--rule:#323437;--edge:#45494c;--ink:#f1f1ef;--soft:#b6babd;--quiet:#999ea3;--green:#99dfaf;--selected:#23352b;--warning:#efbc78;--danger:#ff9993;--radius:6px;--mono:ui-monospace,"SFMono-Regular",Consolas,monospace;
+ font:14px/1.45 -apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;color:var(--ink);background:var(--base);font-variant-numeric:tabular-nums
+}
+*{box-sizing:border-box}
+body,h1,h2,p{margin:0}
+h1[tabindex="-1"]:focus{outline:none}
+button,select,input{font:inherit;color:inherit;min-height:34px;border:0;background:none;padding:0}
+button{display:inline-flex;align-items:center;gap:9px;justify-content:center;cursor:pointer;text-align:left;border-radius:var(--radius);transition:background .12s}
+button:hover{background:var(--hover);color:var(--ink)}
+button:focus-visible,select:focus-visible,input:focus-visible,summary:focus-visible{outline:2px solid var(--green);outline-offset:3px}
+svg{width:17px;height:17px;flex-shrink:0;vertical-align:middle}
+.flex,.between{display:flex;align-items:center;gap:10px}
+.between{justify-content:space-between}
+.small,small{font-size:13px;color:var(--quiet)}
+.mono,time{font:13px/1.55 var(--mono);letter-spacing:-.25px}
+.positive{color:var(--green)} .warning{color:var(--warning)} .danger{color:var(--danger)}
+#app{display:grid;grid-template-columns:clamp(218px,21vw,265px) 1fr;min-height:100vh}
+aside{background:var(--rail);border-right:1px solid var(--rule);padding:0 15px 19px;display:flex;flex-direction:column;gap:10px;position:sticky;top:0;height:100vh;overflow:auto}
+.brand{height:68px;font-size:19px;font-weight:650;letter-spacing:-.6px;padding:0 11px;flex-shrink:0}
+.brand svg{height:27px;width:27px}
+aside .between{margin:15px 3px 0 11px;color:var(--quiet);font-size:13px;font-weight:550}
+.square{width:34px}
+nav{display:grid;grid-template-columns:minmax(0,1fr);gap:3px}nav button{min-width:0}
+nav button,.asideButton{width:100%;justify-content:start;padding:10px 11px;gap:11px;color:var(--soft);font-size:14px}
+nav button span{overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
+nav button[aria-current]{background:#292c2d;color:var(--ink);font-weight:550}
+nav svg,.asideButton svg{color:var(--quiet)}
+nav [aria-current] svg{color:var(--green)}
+.bottom{margin-top:auto;padding-top:24px}
+.demo{border-top:1px solid var(--rule);padding-top:14px;margin-top:12px}
+.demo button{display:flex;width:100%;padding:5px 10px;font-size:13px;color:var(--soft);justify-content:space-between}
+header{position:sticky;top:0;z-index:1;background:var(--base);height:68px;border-bottom:1px solid var(--rule);padding:0 3.2vw;color:var(--soft);font-size:13px}
+header button{padding:0 8px;margin-left:-8px}header b{font-size:14px;color:var(--ink);font-weight:580}
+.sep{display:inline-block;height:14px;width:1px;background:var(--edge);margin:0 5px}
+main{min-width:0}
+article{max-width:1080px;padding:clamp(32px,4vw,60px) clamp(28px,4.2vw,72px);margin:auto}
+h1{font-size:32px;line-height:1.2;font-weight:620;letter-spacing:-1.05px;overflow-wrap:anywhere}
+h2{font-size:16px;font-weight:590;letter-spacing:-.25px}
+.title{align-items:flex-start;gap:20px}
+.title p{margin-top:9px;color:var(--soft);font-size:14px}
+.primary,.secondary{padding:10px 16px;font-size:14px;font-weight:570;white-space:nowrap;min-height:39px}
+.primary{background:var(--green);color:#112319}
+.primary:hover{background:#b1ebc3;color:#0c1a10}
+.secondary{border:1px solid var(--edge);background:var(--panel)}
+.primary:active,.secondary:active{opacity:.82}
+.title button{margin-top:3px}
+.rule{height:1px;background:var(--rule);margin:32px 0 27px}
+.split{display:grid;grid-template-columns:clamp(165px,17vw,224px) minmax(0,1fr);gap:clamp(26px,3vw,54px)}
+.history h2{margin-bottom:26px}
+.date{margin-bottom:13px;color:var(--quiet);font-size:13px}
+.history button{display:flex;position:relative;width:100%;padding:11px 12px 11px 36px;justify-content:space-between;align-items:center;margin-bottom:4px}
+.history button[aria-current]{background:var(--selected)}
+.history button[aria-current] time,.history button[aria-current] svg{color:var(--green)}
+.history time{font-size:14px;color:var(--ink);font-weight:500;display:block}
+.history small{display:block;margin-top:1px}
+.history button:before{content:'';position:absolute;left:15px;top:-18px;height:100%;width:1px;background:var(--edge)}
+.history button:first-of-type:before{display:none}
+.history button:after{content:'';position:absolute;left:11px;top:19px;background:var(--base);border:1.5px solid var(--quiet);height:7px;width:7px;border-radius:50%}
+.history button[aria-current]:after{background:var(--green);border-color:var(--green)}
+.history button:before{top:-42px;z-index:-1}.history{isolation:isolate}
+.history .where{font-size:13px;color:var(--quiet);margin-top:20px;padding:16px 0 0;border-top:1px solid var(--rule)}
+.sheet{min-width:0}
+.sheet>.between{margin-bottom:15px}
+.sheet .positive{font-size:13px;gap:6px}
+.files{border:1px solid var(--rule);border-radius:8px;overflow:hidden;background:var(--panel)}
+.file{padding:14px 17px;width:100%;gap:8px;min-height:50px;border-radius:0}
+.file:focus-visible{outline-offset:-3px}.file b{font-weight:540;overflow-wrap:anywhere}.file>span{min-width:0}
+.file small{white-space:nowrap;font-family:var(--mono);font-size:12px}
+.file svg{color:var(--soft)}
+.file+.file,.output+.file{border-top:1px solid var(--rule)}
+.output{border-top:1px solid var(--rule);background:#151618;padding:17px 20px}
+.output .between{color:var(--quiet);font-size:12px}
+.output svg{width:100%;height:auto;max-height:210px;margin:12px 0 4px;display:block}
+.figureLabel{font-size:13px;font-weight:500;color:var(--soft)}
+.info{font-size:13px;color:var(--quiet);margin:12px 0 0;gap:6px;padding:0 4px 0 0}
+.info svg{width:15px}
+.notice{color:var(--warning);margin-top:22px;border-left:2px solid currentColor;padding:0 14px;max-width:65ch}
+.notice.danger{color:var(--danger)}
+dialog{background:var(--panel);color:inherit;border:1px solid var(--edge);padding:25px;border-radius:12px;width:min(460px,94vw);box-shadow:0 16px 55px #0006}
+dialog::backdrop{background:#0008}
+dialog h2{font-size:20px;letter-spacing:-.4px}
+dialog p,.start p{color:var(--soft);margin:15px 0}
+dialog p strong{color:var(--ink)}
+dialog b{overflow-wrap:anywhere}
+input,select{display:block;background:var(--rail);width:100%;padding:9px 10px;border:1px solid var(--edge);border-radius:var(--radius);margin:6px 0 15px}
+dialog .choice{display:flex;justify-content:flex-start;width:100%;padding:10px 8px;gap:12px}
+.actions{display:flex;gap:10px;flex-wrap:wrap;margin-top:22px}
+.start{max-width:490px;padding-top:8vh;margin:auto}
+.start h1{font-size:27px}
+pre{white-space:pre-wrap;color:var(--soft);font:13px/1.65 var(--mono)}
+#message{position:fixed;pointer-events:none;bottom:15px;left:50%;transform:translateX(-50%);padding:10px 16px;border:1px solid var(--edge);background:var(--hover);border-radius:6px}
+#message:empty{display:none}
+@media(max-width:980px){#app{grid-template-columns:198px 1fr} article{padding:32px 24px}.split{grid-template-columns:150px minmax(0,1fr);gap:18px}.file{padding:12px 11px}.file small{font-size:11px}aside{padding-inline:10px}.output{padding:14px}h1{font-size:27px}.title{flex-wrap:wrap}}
+@media(max-width:770px){#app{display:block}aside{height:auto;position:static;padding:8px 16px;flex-direction:row;align-items:center;flex-wrap:wrap;gap:4px}.brand{height:auto}aside .between{margin:0 0 0 auto}nav{width:100%;display:flex;overflow:auto}nav button{width:auto;flex-shrink:0}.bottom{display:flex;align-items:center;padding:0;margin:0}.demo{border:0;margin:0;padding:0}.asideButton,.demo button{white-space:nowrap}header{flex-wrap:wrap;height:auto;padding:12px 20px}.split{display:block}.history h2{margin:0 0 8px}.history button{width:auto;display:inline-flex;padding:7px 10px}.history button:before,.history button:after,.where{display:none}.history{margin-bottom:20px}.date{margin:6px 0}article{padding:22px 18px}.rule{margin:22px 0}.file{flex-wrap:wrap}}
+@media(prefers-reduced-motion:reduce){*{transition:none}}
+button:disabled{opacity:.52;cursor:default}
+button:disabled:hover{background:inherit}
+.primary:disabled:hover{background:var(--green);color:#112319}
+.file b{unicode-bidi:isolate}
+.file>span:last-child{flex-shrink:0}
+.sheet>.between,.title{flex-wrap:wrap}
+.sheet>.between{gap:4px}
+.sheet .positive{white-space:nowrap}
+.history{max-height:calc(100vh - 130px);overflow:auto;padding:4px;margin:-4px}
+.history button:before{display:none}
+.history button:after{top:18px}
+.history time{font-size:13px}
+.history .date{margin:18px 0 7px}
+.history .where{white-space:normal}
+.history button small{font-size:12px}
+.output{padding:10px 15px 16px}
+.output .between{gap:4px;flex-wrap:wrap;margin-bottom:8px}
+.output .flex{gap:3px}
+.output button svg{width:15px;height:15px;margin:0}
+.output img{width:100%;height:auto;max-height:290px;object-fit:contain;display:block;background:white;border-radius:4px}
+.output pre{max-height:275px;overflow:auto;overflow-wrap:anywhere;white-space:pre-wrap;tab-size:4}
+.output .small{font-size:12px;margin:10px 0 0}
+.output .figureLabel{max-width:100%;overflow-wrap:anywhere}
+.sheet .small{overflow-wrap:anywhere}
+.note{margin:18px 0;color:var(--soft)}
+.title>div{min-width:0}
+header button{padding-inline:10px}
+header .flex{gap:9px}
+.details{color:var(--soft);font-size:13px;margin:14px 0 0;overflow-wrap:anywhere}
+.history h2{margin-bottom:18px}
+@media(max-width:980px){.output{padding:8px 10px 12px}.title{gap:10px}.file small{font-size:11px}}
+@media(max-width:770px){.history{max-height:220px}.history button{margin-right:4px}.history .date{margin-top:5px}}
+
+.tools{display:flex;flex-wrap:wrap;gap:4px 16px}
+.tool{color:var(--soft);font-size:13px;min-height:32px;padding:0 3px}
+.tools:not(:empty){margin-top:10px}
+.fields{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.fields label{min-width:0}
+summary{cursor:pointer;color:var(--soft);margin-bottom:10px}
+header .flex{white-space:nowrap}
+header b{max-width:23vw;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#clock{font-size:14px}
+dialog pre{overflow-wrap:anywhere}
+dialog label{display:block;color:var(--soft);font-size:13px}
+dialog input,dialog select{font-size:14px;color:var(--ink)}
+.progress{margin:18px 0;color:var(--green)}
+.progress:before{content:'…';display:inline-block;margin-right:8px}
+.rule{margin-top:20px}
+.start{padding-top:4vh}
+@media(max-width:980px){header{padding-inline:19px}header b{max-width:16vw}}
+.intro{max-width:560px;margin:clamp(0px,5vh,56px) auto 0}
+.intro>p{margin-top:12px;color:var(--soft);max-width:55ch;font-size:15px}
+.steps{padding:0;list-style:none;margin:28px 0}
+.steps li{display:flex;align-items:flex-start;gap:15px;padding:14px 0;border-top:1px solid var(--rule)}
+.steps li:last-child{border-bottom:1px solid var(--rule)}
+.steps svg{color:var(--green);margin-top:2px;width:19px;height:19px}
+.steps b{font-weight:550;font-size:15px}
+.steps p{color:var(--soft);margin:3px 0 0}
+.intro .small{margin-top:12px;font-size:13px;color:var(--quiet)}
+.sampleHint{margin:12px 0 0;max-width:64ch;color:var(--soft)}
+.sampleHint b{font-weight:550;color:var(--green)}
+.sampleBar{color:var(--green);font-weight:550}
+.sampleBar svg{height:18px;width:18px}
+.sampleMode .output img{background:#151618}
+dialog .steps{margin:16px 0}
+dialog form .actions{margin-top:12px}
+#message{overflow-wrap:anywhere;z-index:3}
+@media(max-height:680px){.intro{margin-top:0}.steps{margin:18px 0}.steps li{padding:11px 0}}
+dialog .checkRow{display:flex;align-items:center;gap:12px;padding:12px 0;border-top:1px solid var(--rule);color:var(--ink);font-size:14px}
+.checkRow input{width:17px;height:17px;min-height:0;margin:0;accent-color:var(--green);flex:none}
+.checkRow small{color:var(--soft);display:block;margin-top:3px}
+.checkRow strong{margin-left:auto;font-weight:500;white-space:nowrap}
+.pins{font-family:var(--mono);font-size:13px;overflow-wrap:anywhere;white-space:pre-wrap}
+dialog .actions{flex-wrap:wrap}
+dialog .totals{display:flex;justify-content:space-between;color:var(--green)}
+/* Sidebar width is fixed so the macOS window can place its material exactly behind it (main.swift railWidth). */
+#app{grid-template-columns:252px minmax(0,1fr)}
+@media(max-width:979.98px){#app{grid-template-columns:212px minmax(0,1fr)}}
+/* macOS 26+: Liquid Glass sits behind a transparent sidebar; content stays on a solid layer. */
+/* --glass is the measured color of the tinted sidebar glass (main.swift tintColor); tests/a11y.js checks contrast against it. */
+html.material{background:transparent;overscroll-behavior:none;--glass:#36373c}
+.material aside .between,.material aside .small,.material nav svg,.material .asideButton svg{color:var(--soft)}
+.material main{background:var(--base);min-height:100vh;border-radius:0}
+.material aside{background:transparent;border-right:0;padding:46px 20px 22px}
+.material .brand{height:44px;padding:0 10px}
+.material nav button[aria-current]{background:#ffffff1c}
+.material aside button:hover{background:#ffffff12}
+.material .demo{border-top-color:#ffffff1f}
+/* Shape and depth: concentric radii, capsule actions, sheets that arrive as a material. */
+button{border-radius:8px;transition:background .12s,transform .1s ease-out,box-shadow .12s}
+nav button,.asideButton,.history button{border-radius:10px}
+.primary,.secondary{border-radius:999px;padding-inline:18px}
+.primary{box-shadow:inset 0 1px 0 #ffffff66,0 1px 2px #0005,0 6px 18px #99dfaf1f}
+.secondary{background:#ffffff0d;border-color:#ffffff24}
+.secondary:hover{background:#ffffff17}
+.primary:active,.secondary:active{transform:scale(.97);opacity:1}
+.files{border-radius:14px;border-color:#ffffff14;box-shadow:0 1px 0 #ffffff0a inset}
+.output img{border-radius:8px}
+header{background:#18191beb;-webkit-backdrop-filter:blur(20px) saturate(1.4);backdrop-filter:blur(20px) saturate(1.4);border-bottom-color:#ffffff12}
+input,select{border-radius:10px;background:#0000002e;border-color:#ffffff24;transition:border-color .12s,box-shadow .12s}
+input:focus-visible,select:focus-visible{outline:0;border-color:var(--green);box-shadow:0 0 0 3px #99dfaf40}
+dialog{border-radius:22px;padding:28px;background:#202224f2;border-color:#ffffff1f;-webkit-backdrop-filter:blur(30px) saturate(1.5);backdrop-filter:blur(30px) saturate(1.5);box-shadow:0 1px 0 #ffffff17 inset,0 30px 90px #000a}
+dialog::backdrop{background:#0b0c0d99;-webkit-backdrop-filter:blur(3px);backdrop-filter:blur(3px)}
+dialog[open]{animation:arrive .24s cubic-bezier(.2,.9,.25,1)}
+@keyframes arrive{from{opacity:0;transform:translateY(10px) scale(.97);filter:blur(4px)}}
+#message{border-radius:999px;background:#2a2c2ff2;border-color:#ffffff1f;box-shadow:0 10px 30px #0007;padding:10px 18px}
+.steps svg{background:#99dfaf1a;border-radius:9px;padding:6px;width:31px;height:31px;margin-top:-4px}
+summary{list-style:none;display:flex;align-items:center;gap:8px}
+summary::-webkit-details-marker{display:none}
+summary:before{content:'';width:6px;height:6px;border:solid currentColor;border-width:0 1.6px 1.6px 0;transform:rotate(-45deg);transition:transform .15s;margin:0 2px}
+details[open]>summary:before{transform:rotate(45deg)}
+.square{border-radius:999px}
+@media(prefers-reduced-motion:reduce){dialog[open]{animation:none}.primary:active,.secondary:active{transform:none}}
+@media(prefers-contrast:more){.files,dialog,input,select,.secondary{border-color:var(--edge)}header{background:var(--base)}}
+@media(prefers-reduced-transparency:reduce){html.material{background:var(--base)}.material aside{background:var(--rail);border-right:1px solid var(--rule)}}
+</style>
+<body><div id="app"></div><dialog aria-labelledby="modalHeading"></dialog><div role="status" id="message"></div>
+<script>
+const $=s=>document.querySelector(s)
+const paths={folder:'M2 6a2 2 0 0 1 2-2h5l3 3h8a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2zM2 10h20',plus:'M4 12h16M12 4v16',check:'M4 12l5 5L20 6',down:'M6 9l6 6 6-6',right:'M9 6l6 6-6 6',up:'M6 15l6-6 6 6',close:'M5 5l14 14M19 5L5 19',monitor:'M3 4h18v13H3zM12 17v4M8 21h8',chip:'M5 5h14v14H5zM9 9h6v6H9zM9 2v3m6-3v3M9 19v3m6-3v3M2 9h3m-3 6h3M19 9h3m-3 6h3',book:'M5 3h15v18H5zM9 3v18M3 8h4m-4 8h4',file:'M5 2h10l4 4v16H5zM14 2v6h5M9 12h6m-6 4h6',help:'M22 12a10 10 0 1 1-20 0 10 10 0 1 1 20 0M9 9a3 3 0 1 1 5 2l-2 2v1m0 3v.1',info:'M22 12a10 10 0 1 1-20 0 10 10 0 1 1 20 0M12 11v5m0-9v.1',clock:'M22 12a10 10 0 1 1-20 0 10 10 0 1 1 20 0M12 6v6l4 2',arrow:'M4 12h16m-6-6 6 6-6 6',shield:'M12 2l9 4v6q-1 6-9 10Q4 18 3 12V6zM8 12l3 3 5-6',restore:'M4 11a8 8 0 1 1 1 6M4 5v6h6m6-3v5l3 2'}
+paths.refresh='M20 6v5h-5M4 18v-5h5M4 9a8 8 0 0 1 14-3l2 5M4 13l2 5a8 8 0 0 0 14-3'
+paths.left='M15 5l-7 7 7 7'
+paths.open='M14 4h6v6m0-6L10 14M10 5H5a1 1 0 0 0-1 1v13a1 1 0 0 0 1 1h13a1 1 0 0 0 1-1v-5'
+const icon=k=>'<svg aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24"><path d="'+paths[k]+'"/></svg>'
+const logo='<svg viewBox="0 0 28 28" aria-hidden="true"><path fill="var(--green)" d="M1 10l6-3v17l-6 3zM10 6l6-3v17l-6 3zM19 3l6-3v17l-6 3z"/></svg>'
+const count=(n,one,many=one+'s')=>n+' '+(+n===1?one:many)
+const esc=v=>String(v).replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;').replaceAll('"','&quot;')
+const btn=(a,t,c='',extra='')=>'<button type="button" class="'+c+'" data-a="'+a+'" '+extra+'>'+t+'</button>'
+const modal=$('dialog')
+function show(t,body){modal.innerHTML='<div class="between"><h2 id="modalHeading">'+t+'</h2>'+btn('close',icon('close'),'square','aria-label="Close"')+'</div>'+body;if(!modal.open)modal.showModal();else modal.querySelector('button').focus()}
+let sample=false,returnTo=null
+let projects=[], project=null, entry=null, detail=null, warning='', loading=true
+let skipped=0, generation=0, outputIndex=0, expanded=true, revealing=false
+const timeFormat=new Intl.DateTimeFormat('en-GB',{hour:'2-digit',minute:'2-digit',second:'2-digit'})
+const dayFormat=new Intl.DateTimeFormat('en-GB',{day:'numeric',month:'long',year:'numeric'})
+function amount(bytes){
+ const i=Math.min(4,Math.max(0,Math.floor(Math.log2(bytes||1)/10)))
+ return (bytes/1024**i).toLocaleString('en-US',{maximumFractionDigits:1})+' '+['B','KiB','MiB','GiB','TiB'][i]
+}
+const errors={
+ location:'Choose a writable folder outside Sparkling and its backup history. Your original backup is unchanged.',
+ space:'There is not enough space for this copy. Free up space or choose another drive.',
+ copy:'Could not finish the copy. Check the destination and try again.',
+ runtime:'The local reader could not start. Check that Python 3 is available on this Mac, then refresh.',
+ tools:'Sparkling uses the Python that comes with Apple\u2019s Command Line Tools. Choose Install Python tools, complete Apple\u2019s installer, then choose Try again. Your backups are not affected.',
+ unavailable:'Sparkling could not read local history. Check access to your backup folder, then refresh.',
+ browser:'Open Sparkling.app to inspect backups on this Mac. The browser has no access to the local reader.',
+ verification:'Verification failed. The saved files may be incomplete, changed or unreadable. Preview is unavailable. Try another backup or refresh.'
+}
+async function request(action,fields={}){
+ const reader=window.webkit?.messageHandlers?.historyReader
+ if(!reader)return {error:'browser'}
+ try{return JSON.parse(await reader.postMessage({action,...fields,...(sample?{library:"sample"}:{})}))}
+ catch{return {error:'runtime'}}
+}
+function report(s){$('#message').textContent=s;setTimeout(()=>{if($('#message').textContent===s)$('#message').textContent=''},3500)}
+async function switchLibrary(){
+ if(connected()||busy)return
+ modal.close()
+ if(!sample)returnTo={project,entry}
+ sample=!sample
+ projects=[];skipped=0;issue=''
+ project=sample?null:returnTo?.project
+ entry=sample?null:returnTo?.entry
+ await refresh()
+ window.scrollTo(0,0)
+ $('h1')?.focus({preventScroll:true})
+}
+async function exportCopy(){
+ if(!detail||busy)return
+ const fields={project:project.name,stamp:entry.id}
+ modal.close()
+ busy='Checking the selected version and making a separate copy…'
+ render()
+ const data=await request('export',fields)
+ busy=''
+ if(data.error==='verification'){detail=null;warning='verification'}
+ render()
+ if(data.cancelled)return
+ if(data.error==='verification')return
+ if(!data.folder)return show('Copy not saved','<p>'+esc(errors[data.error]||errors.copy)+'</p>'+controls('export','Choose folder'))
+ if(data.renamed?.length)return show('Verified copy saved','<p>'+esc(data.folder)+' · '+count(data.count,'file')+'. '+count(data.renamed.length,'file')+' could not keep '+(data.renamed.length===1?'its':'their')+' name on this Mac, for example Model.py next to model.py. The list below shows where each renamed file was saved.</p><pre class="pins">'+esc(data.renamed.map(([from,to])=>from+'  →  '+to).join('\n'))+'</pre>'+btn('close','Done','primary'))
+ report('Verified copy saved · '+data.folder)
+}
+async function refresh(prefer,latest=false){
+ const ticket=++generation, previous=prefer||project?.name, stamp=latest?null:entry?.id
+ loading=true;detail=null;warning='';render()
+ const data=await request('list')
+ if(ticket!==generation)return
+ projects=data.projects||[];skipped=data.skipped||0
+ project=projects.find(p=>p.name===previous)||projects[0]
+ entry=project?.entries.find(row=>row.id===stamp)||project?.entries[0]
+ loading=false
+ if(data.error)warning=data.error
+ if(entry)return inspect()
+ render()
+}
+async function inspect(file){
+ const ticket=++generation
+ const fields={project:project.name,stamp:entry.id}
+ if(file!==undefined)fields.file=file
+ detail=null;warning='';expanded=true;render()
+ const data=await request('inspect',fields)
+ if(ticket!==generation)return
+ if(data.error)warning=data.error
+ else{
+  detail=data
+  const pages=detail.preview.pages||[]
+  outputIndex=pages.map(p=>!!p.image).lastIndexOf(true)
+  if(outputIndex<0)outputIndex=Math.max(0,pages.length-1)
+ }
+ render()
+}
+async function reveal(){
+ if(!detail||revealing)return
+ const ticket=generation
+ revealing=true;render()
+ const data=await request('reveal',{project:project.name,stamp:entry.id})
+ revealing=false
+ if(ticket===generation&&data.error){detail=null;warning=data.error}
+ render()
+}
+function historyList(){
+ let previous=''
+ const rows=project.entries.map((row,i)=>{
+  const day=dayFormat.format(new Date(row.local)), clock=timeFormat.format(new Date(row.local))
+  const date=previous===day?'':'<p class="date">'+day+'</p>'
+  previous=day
+  const label=i===0?'Latest':row.id===entry.id?'Selected':''
+  const selected=row.id===entry.id
+  return date+btn('version'+i,'<span><time>'+clock+'</time>'+(label?'<small>'+label+'</small>':'')+'</span>'+(selected?icon('right'):''),'','title="'+esc(row.local)+'" '+(selected?'aria-current="true"':''))
+ }).join('')
+ return '<section class="history"><h2>Backup history</h2>'+rows+'<div class="where flex">'+icon('monitor')+'Local time</div></section>'
+}
+function preview(){
+ const {pages,reason,skipped}=detail.preview
+ if(!pages?.length){
+  const copy=reason==='size'?'This file exceeds the preview size limit.':reason?'Preview unavailable for this format.':'No supported saved output in this notebook.'
+  return '<div class="output"><p class="small">'+copy+'</p></div>'
+ }
+ const page=pages[outputIndex]
+ const controls=pages.length>1?'<span class="flex">'+btn('prev',icon('left'),'square','aria-label="Previous output" '+(outputIndex?'':'disabled'))+
+  (outputIndex+1)+' / '+pages.length+btn('next',icon('right'),'square','aria-label="Next output" '+(outputIndex+1===pages.length?'disabled':''))+'</span>':''
+ const title=page.cell?'Saved output · Cell '+page.cell:'Saved file'
+ const alt=sample?(page.cell===3?'The green wave decays while the dashed original keeps its amplitude.':'A sine wave with three cycles in three seconds.'):'Saved PNG from cell '+page.cell
+ const content=page.image?'<img alt="'+alt+'" src="data:image/png;base64,'+page.image+'">':'<pre dir="auto" tabindex="0">'+esc(page.text)+'</pre>'
+ const note=skipped?'Some outputs are omitted. Only saved PNG and text are supported.':page.truncated?'Showing the first 4,000 characters.':''
+ return '<div class="output"><div class="between"><span class="figureLabel">'+title+'</span>'+controls+'</div>'+content+(note?'<p class="small">'+note+'</p>':'')+'</div>'
+}
+function fileList(){
+ if(warning)return '<section role="alert"><h2 class="danger">Unable to verify</h2><p class="note">'+errors[warning]+'</p>'+btn('retry','Try again','secondary')+'</section>'
+ if(!detail)return '<section role="status"><h2>Verifying files…</h2><p class="note">Checking this backup against its saved file hashes.</p></section>'
+ const files=detail.files
+ const rows=files.map((f,i)=>{
+  const active=f.name===detail.selected&&expanded
+  const glyph=icon(f.name.toLowerCase().endsWith('.ipynb')?'book':'file')
+  return btn('file'+i,'<span class="flex">'+glyph+'<b>'+esc(f.name)+'</b></span><span class="flex"><small>'+amount(f.size)+'</small>'+icon(active?'up':'down')+'</span>','file between','aria-expanded="'+active+'"')+(active?preview():'')
+ }).join('')
+ const missing=!files.some(f=>f.name.toLowerCase().endsWith('.ipynb'))&&/notebook/i.test(detail.profile)
+ return '<section class="sheet"><div class="between"><h2>'+files.length+(files.length===1?' file':' files')+' in this backup</h2><span class="flex positive">'+icon('shield')+'Verified</span></div>'+
+ (missing?'<p class="notice" style="margin:0 0 16px">This backup contains no notebook. Check another version before continuing.</p>':'')+
+ '<div class="files">'+rows+'</div><p class="details">'+esc(detail.profile)+' · '+amount(files.reduce((sum,f)=>sum+f.size,0))+'</p>'+btn('scope',icon('info')+'What was verified?','info')+'</section>'
+}
+let live={state:'offline'},busy='',polling=null,formState=null,issue='',lastNotice=''
+const connected=()=>['connected','uncertain'].includes(live.state)
+const working=()=>connected()&&live.project
+const left=()=>Math.max(0,Math.ceil(live.end-Date.now()/1000))
+const shortClock=t=>timeFormat.format(new Date(t*1000))
+const remaining=()=>[Math.floor(left()/3600),Math.floor(left()/60)%60,left()%60].map(v=>String(v).padStart(2,'0')).join(':')
+const active=()=>working()&&project?.name===live.project
+const actionButton=(a,label)=>btn(a,label+' '+icon('arrow'),'primary',busy?'disabled':'')
+const tool=(a,label)=>btn(a,label,'tool',busy?'disabled':'')
+const clickRow=(a,label)=>btn(a,label+' '+icon('right'),'choice')
+const controls=(a,label)=>'<div class="actions">'+btn(a,label,'primary')+btn('close','Cancel','secondary')+'</div>'
+const address=()=>esc(live.host||'DGX Spark')
+function sessionBar(){
+ if(sample)return '<header class="between"><span class="flex sampleBar">'+icon('book')+'Sample project · Offline</span>'+btn('sample',icon('left')+'Back to my projects')+'</header>'
+ const state=live.state==='uncertain'?'Check connection':connected()?'Connected':live.state==='ended'?'Session ended':'Offline'
+ // Without Apple's Python nothing can connect, so offer no connection control.
+ const connection=warning==='tools'?'<span class="flex">'+icon('chip')+'<b>'+address()+'</b><span>'+state+'</span></span>':btn('connection',icon('chip')+'<b>'+address()+'</b><span class="'+(live.state==='connected'?'positive':connected()?'warning':'')+'">'+state+'</span>'+icon('down'),'','title="Session settings"')
+ const clock=connected()?'<span class="flex" title="Local end time '+shortClock(live.end)+'">'+icon('clock')+'<time id="clock">'+remaining()+'</time></span>':'<span class="flex">'+icon('monitor')+'On this Mac</span>'
+ return '<header class="between">'+connection+'<div class="flex">'+clock+'<span class="sep"></span>'+btn('refresh',icon('refresh')+'Refresh','',loading?'disabled':'')+'</div></header>'
+}
+const projectActions={check:'Check connection',save:'Back up now',lab:'Open JupyterLab',prepare:'Retry setup'}
+function primaryProjectAction(){
+ if(live.state==='uncertain')return 'check'
+ if(live.final||left()<=120)return 'save'
+ if(!live.prepared)return 'prepare'
+ return live.pending>0||live.profile==='python'?'save':'lab'
+}
+function mainAction(){
+ if(busy)return ''
+ if(sample)return detail?actionButton('export','Copy to Mac'):''
+ if(!connected())return actionButton('connection','Connect to DGX')
+ if(!working()&&live.state==='uncertain')return actionButton('check','Check connection')
+ if(!working())return detail?actionButton('restore',entry===project.entries[0]?'Restore project':'Restore as copy'):actionButton('new','New project')
+ if(!active()&&project)return actionButton('focusActive','View active project')
+ const action=primaryProjectAction()
+ return actionButton(action,projectActions[action])
+}
+function sessionStrip(){
+ if(sample){
+  if(!detail)return ''
+  const step=project.entries.indexOf(entry)
+  const tip=['The latest notebook compares both waves. Select an earlier time to see what changed.',
+   'This version has one plot. Select the latest backup to see the damped wave too.',
+   'Only your notes were saved at this point. Choose a newer version to find the notebook.'][step]
+  return '<p class="sampleHint">'+tip+'</p>'
+ }
+ const items=[]
+ if(detail)items.push(tool('export',icon('monitor')+'Copy to Mac'))
+ if(detail&&!working())items.push(tool('reveal',revealing?'Checking…':'Show backup in Finder'))
+ if(connected()&&!working()&&detail){
+  items.push(tool('new','New project'))
+  if(project)items.push(tool('resume','Use existing DGX folder'))
+ }
+ if(working()){
+  if(active()||!project){
+   const primary=primaryProjectAction()
+   if(live.prepared&&live.profile!=='python'&&primary!=='lab')items.push(tool('lab',projectActions.lab))
+   if(!live.prepared&&!live.final&&primary!=='prepare')items.push(tool('prepare',projectActions.prepare))
+   if(primary!=='save')items.push(tool('save',projectActions.save))
+   items.push(tool('course','Import course file'),tool('sizes','Backup options'))
+   if(live.prepared)items.push(tool('packages','Packages'))
+   if(live.prepared&&live.profile==='pytorch')items.push(tool('gpuTest','Test GPU'))
+  }
+  items.push(tool('end','End session'))
+ }
+ let info=''
+ if(working()){
+  let line=live.lastOK?'Last verified save '+shortClock(live.lastOK):'No verified save yet'
+  line+=' · '+(live.final?'Final check complete':('Auto backup every '+live.interval+' min'))
+  if(active()&&entry&&entry.id!==live.stamp&&live.stamp)line+=' · Viewing a different backup'
+  if(live.pending)line+=' · '+live.pending+' possible file change'+(live.pending===1?'':'s')
+  info='<p class="details">'+(active()?'':esc(live.project)+' · ')+line+'</p>'
+  if(live.profile==='python')info+='<p class="details">Python starter · JupyterLab is not included in this profile.</p>'
+  if(active()&&live.skippedWeights)info+='<p class="details warning">'+live.skippedWeights+' model files excluded. Review Backup options before leaving.</p>'
+  if(active()&&typeof live.selection==='string'&&!['d','w','b'].every(k=>live.selection.includes(k)))info+='<p class="details warning">Some file groups are off. Review Backup options.</p>'
+  if(live.home&&active())info+='<p class="details">Found '+count(live.home,'course file')+' in your home folder. Only project files are backed up.</p>'
+ }
+ return info+'<div class="tools">'+items.join('')+'</div>'
+}
+function feedback(){
+ let note=issue||live.issue
+ if(!note&&live.reportIssue)note='Session report could not be written. Check local disk space.'
+ if(!note&&live.state==='ended')note='Reservation timer ended. '+(live.final?'Final check succeeded.':'Final backup unconfirmed.')+' Only the last verified backup is covered.'
+ if(!note&&working()&&live.final)note='Final backup checked. Save any later edits in JupyterLab and use Back up now.'
+ if(!note&&connected()&&left()<=120)note='Time is running out. Save your open editors in JupyterLab, then back up now.'
+ if(!note&&connected()&&!live.gpu)note='SSH works, but the GPU check did not pass. Check your assigned device.'
+ return (busy?'<p role="status" class="progress">'+esc(busy)+'</p>':'')+(note?'<p class="notice" role="alert">'+esc(note)+'</p>':'')
+}
+async function rpc(action,fields={}){
+ if(sample)return {message:'Return to your projects before connecting.'}
+ try{return await window.webkit.messageHandlers.sessionBridge.postMessage({action,...fields})}
+ catch{return {message:'Open Sparkling.app on your Mac to connect.'}}
+}
+function updateSession(s){
+ const changed=JSON.stringify(live)!==JSON.stringify(s)
+ live=s
+ if(changed)render()
+}
+async function run(action,fields={},label='Working…'){
+ if(busy)return
+ busy=label;issue='';modal.close();render()
+ if(polling)await polling
+ const result=await rpc(action,fields)
+ busy=''
+ if(result?.cancelled){render();return}
+ if(result?.session)live=result.session
+ issue=result?.message||(result?.busy?'Another action is running. Please retry.':'')
+ if(['restore','new','resume','save','import','upload','example','check','setScope','setPackages'].includes(action)&&working()){
+  await refresh(live.project,true)
+ }else render()
+ if(issue){
+  const title={connect:'Connection not established',new:'Check your project',restore:'Check your restore',prepare:'Setup incomplete',lab:'JupyterLab is unavailable',upload:'Check your upload',import:'Check your course file',course:'Cannot list course files',check:'Connection unconfirmed'}[action]||'Action stopped'
+  const retry=action==='connect'?['connection','Review settings']:action==='new'&&!working()?['new','Edit name']:action==='upload'&&working()&&!live.issue?['upload','Choose file']:null
+  show(title,'<p>'+esc(issue)+'</p>'+(retry?controls(...retry):btn('close','Got it','secondary')))
+  return
+ }
+ if(result.changedHost){
+  show('Device identity changed','<p class="warning">The SSH key for '+esc(formState.address)+' on port '+esc(formState.port)+' differs from your saved key.</p><p>Stop unless your school confirms this change. Get the new SHA-256 fingerprint directly from the school. Your original key will stay in place.</p><form id="replacementForm"><label>School-provided fingerprint<input id="replacement" autocomplete="off" required maxlength="50" placeholder="SHA256:…"></label><div class="actions"><button class="primary">Verify for this session</button>'+btn('close','Cancel','secondary')+'</div></form>')
+  $('#replacementForm').onsubmit=e=>{
+   e.preventDefault()
+   const input=$('#replacement')
+   if(!/^SHA256:[A-Za-z0-9+/]{43}$/.test(input.value.trim())){
+    input.setCustomValidity('Enter the complete SHA256 fingerprint from your school.')
+    input.oninput=()=>input.setCustomValidity('')
+    return input.reportValidity()
+   }
+   delete formState.approved
+   return run('connect',{...formState,replacement:input.value.trim()},'Verifying replacement device…')
+  }
+  return
+ }
+ if(result.fingerprint){
+  formState.approved=result.fingerprint
+  return show('Verify this device','<p>Compare the SSH fingerprint with your reservation provider before trusting this device.</p><pre>'+esc(result.fingerprint)+'</pre><p>Stop if you cannot confirm a match.</p>'+controls('trust','Fingerprint matches'))
+ }
+ if(action==='sizes')return storageDialog(result.groups)
+ if(action==='packages')return packagesDialog(result.packages,result.unavailable||[])
+ if(action==='setScope'||action==='setPackages')report('Preferences saved with this backup')
+ if(action==='gpuTest')return show('GPU calculation verified','<p>'+esc(result.device)+' · CUDA '+esc(result.cuda)+'</p><p>Two 256 × 256 matrices of ones were multiplied on the GPU. The first value matched the expected result of 256.</p>'+btn('close','Done','primary'))
+ if(action==='course'){
+  const names=result.names||[]
+  return show('Import a course file',names.length?'<p>Copy a file from your remote home folder into '+esc(live.project)+'. Existing files are kept. Edit the new copy in JupyterLab.</p><label>File<select id="course">'+names.map(n=>'<option>'+esc(n)+'</option>').join('')+'</select></label>'+controls('copyCourse','Copy and back up'):'<p>No .py or .ipynb files found in the remote home folder.</p>')
+ }
+ if(action==='connect'){formState=null;report('SSH connected · Python '+live.python+(live.gpu?' · GPU available':''))}
+ if(action==='save'&&live.lastOK&&!live.issue)report('Backup verified on this Mac')
+ if(['example','upload'].includes(action)&&result.uploaded)report(result.uploaded+' · Uploaded and backed up')
+ if(action==='import'&&live.lastOK&&!live.issue)report('File copied and backed up. Edit the project copy.')
+ if(action==='disconnect')report('Session closed. Your reservation is unchanged.')
+}
+async function connectDialog(){
+ if(connected())return show('Current session','<p>'+address()+' · Python '+esc(live.python)+' · GPU '+(live.gpu?'available':'unconfirmed')+'</p><p>Ends at '+shortClock(live.end)+' local time. This timer does not change your reservation.</p>'+
+ (working()?'<p>Active project · '+esc(live.project)+'<br>JupyterLab · '+(live.lab?'running':'closed')+'</p>':'')+clickRow('check','Check connection')+clickRow('end','End session'))
+ if(polling)await polling
+ const old=await rpc('defaults')
+ if(formState){old.address=formState.address;old.port=formState.port}
+ const saved=old.hasKey?'<option value="saved">Saved SSH key</option>':''
+ show('Connect to DGX Spark','<p>Reserve a device, connect to the campus VPN and wait for Direct SSH to be ready.</p>'+
+ '<form id="connectForm"><label>SSH address<input id="address" required maxlength="300" autocomplete="off" placeholder="student@host" value="'+esc(old.address||'')+'"></label>'+
+ '<div class="fields"><label>Local end time<input id="endTime" required placeholder="18:30 or minutes left"></label><label>Back up every (min)<input id="interval" type="number" min="1" max="60" required value="5"></label></div>'+
+ '<details><summary>SSH options · Port '+esc(old.port||'22')+' · '+(old.hasKey?'Saved key':'Default keys')+'</summary><label>Port<input type="number" id="port" min="1" max="65535" required value="'+esc(old.port||'22')+'"></label>'+
+ '<label>Identity<select id="key">'+saved+'<option value="">SSH agent or default keys</option><option value="choose">Choose a key file…</option></select></label></details>'+
+ '<p class="small">Enter today’s HH:MM, minutes remaining or YYYY-MM-DD HH:MM. No password is needed here.</p><button class="primary">Check and connect</button></form>')
+ if(formState){
+  $('#endTime').value=formState.end
+  $('#interval').value=formState.interval
+  if(formState.key==='picked')$('#key').add(new Option('Selected key file','picked'))
+  $('#key').value=formState.key
+ }
+ $('#key').onchange=async e=>{
+  if(e.target.value!=='choose')return
+  const result=await rpc('chooseKey')
+  if(result.selected){
+   if(!$('#key option[value=picked]'))e.target.add(new Option('Selected key file','picked'))
+   e.target.value='picked'
+  }else e.target.value=''
+ }
+ $('#connectForm').onsubmit=e=>{
+  e.preventDefault()
+  const value=id=>$('#'+id).value.trim()
+  formState={address:value('address'),end:value('endTime'),interval:value('interval'),key:value('key'),port:value('port')}
+  if(formState.key!=='choose')run('connect',formState,'Checking SSH, Python and GPU…')
+ }
+}
+function storageDialog(groups){
+ const labels={d:['Datasets','CSV, TSV, Parquet, NumPy, JSONL, Arrow, Feather'],w:['Training files','PT, PTH, CKPT, ONNX, H5, Keras'],b:['Archives and binaries','BIN, PKL, Joblib, ZIP, TAR, GZ, 7Z and similar'],m:['Model files','GGUF and SafeTensors, including your own weights']}
+ const rows=Object.entries(labels).map(([id,[label,hint]])=>{
+  const [count,size]=groups[id]
+  return '<label class="checkRow"><input type="checkbox" name="group" value="'+id+'" '+(live.selection.includes(id)?'checked':'')+'><span>'+label+' · '+count+'<small>'+hint+'</small></span><strong>'+amount(size)+'</strong></label>'
+ }).join('')
+ show('Backup options','<p>Choose which file types to include for '+esc(live.project)+'. Changes apply to the next backup and future saves. Older versions stay untouched.</p>'+rows+
+ '<div class="checkRow"><span>Code, notebooks and other files · '+groups.other[0]+'<small>Always included</small></span><strong>'+amount(groups.other[1])+'</strong></div><p class="totals">Selected files <b id="total"></b></p><p class="small">Full size before incremental transfer. Large files may take longer than your reservation. Unchecked files stay on the DGX and may be lost.</p>'+controls('applyScope','Apply and back up'))
+ const update=()=>{$('#total').textContent=amount(checkedValues('group').reduce((n,k)=>n+groups[k][1],groups.other[1]))}
+ modal.querySelectorAll('input').forEach(input=>input.onchange=update)
+ update()
+}
+const checkedValues=name=>Array.from(modal.querySelectorAll('input[name="'+name+'"]:checked'),node=>node.value)
+function packagesDialog(available,unavailable){
+ const current=live.extras||[]
+ const rows=available.map(pin=>'<label class="checkRow"><input name="pin" type="checkbox" value="'+esc(pin)+'" '+(current.includes(pin)?'checked':'')+'>'+esc(pin)+'</label>').join('')
+ const missing=current.filter(pin=>!available.includes(pin))
+ const reasons=unavailable.map(([item,reason])=>'<div class="checkRow"><span>'+esc(item)+'<small>'+esc(reason)+'</small></span></div>').join('')
+ show('Project packages','<p>Choose directly installed packages to reinstall with this project. Only versions from the public package index can be reinstalled.</p>'+
+ (missing.length?'<p class="warning">Saving removes missing pins · '+esc(missing.join(', '))+'</p>':'')+
+ (rows||'<p>No extra packages found.</p>')+
+ (reasons?'<p class="warning">Not reinstalled automatically · install these again yourself if you need them</p>'+reasons:'')+
+ (rows||current.length?controls('applyPins','Save package list'):btn('close','Done','secondary')))
+}
+const setupNote=()=>'<p>Sparkling will prepare '+esc(detail.profile)+' in .venv and back up files every '+live.interval+' min until '+shortClock(live.end)+'.</p>'+
+ (detail.extras.length?'<p class="warning">Continuing also installs these packages. Only proceed if you trust them.</p><pre class="pins">'+esc(detail.extras.join('\n'))+'</pre>':'')
+function createDialog(){
+ const profiles={notebook:['Notebook','JupyterLab, NumPy and Matplotlib. Compatible with earlier Sparkling projects.'],science:['Data science','Notebook tools plus pandas for tables and datasets.'],python:['Python starter','A lightweight virtual environment without JupyterLab.'],pytorch:['PyTorch · CUDA 13','Data science tools plus PyTorch. Requires a compatible GPU and a large download.']}
+ const options=Object.entries(profiles).map(([id,[label]])=>'<option value="'+id+'" '+(id==='pytorch'&&!live.gpu?'disabled':'')+'>'+label+'</option>').join('')
+ show('New project','<label>Project name<input id="target" maxlength="63" placeholder="data-lab"></label><label>Environment<select id="profile">'+options+'</select></label><p id="description"></p><p class="small">A new folder on '+address()+' · Automatic backup every '+live.interval+' min until '+shortClock(live.end)+'.</p>'+controls('create','Create and prepare'))
+ const select=$('#profile')
+ select.onchange=()=>{$('#description').textContent=profiles[select.value][1]}
+ select.onchange()
+ $('#target').focus()
+}
+function openDialog(kind){
+ if(!connected())return connectDialog()
+ if(working())return show('One active project','<p>Save your changes and end the current session before starting another project.</p>'+clickRow('end','End session'))
+ if(kind==='new')return createDialog()
+ if(kind==='resume'&&entry!==project.entries[0])return show('Select the latest version','<p>Review the latest backup and its package list before resuming the existing project.</p>'+btn('close','Got it','secondary'))
+ const name=project.name.split('@')[0]
+ if(kind==='resume')return show('Use the existing project?','<p>Check ~/projects/'+esc(name)+' on '+address()+' for the Sparkling history label '+esc(project.name)+'. This uses the files already on the DGX.</p>'+setupNote()+controls('confirmResume','Use DGX files'))
+ const earlier=entry!==project.entries[0]
+ const target=earlier?name.slice(0,48)+'-copy-'+entry.id.slice(9,15):name
+ return show('Restore to this DGX?','<p>'+esc(project.name)+' · '+esc(dayFormat.format(new Date(entry.local)))+' · '+shortClock(new Date(entry.local).getTime()/1000)+' · '+count(detail.files.length,'file')+'</p>'+
+ (detail.profile==='Python starter'||detail.files.some(f=>f.name.toLowerCase().endsWith('.ipynb'))?'':'<p class="warning">This backup has no notebook. Check the file list before restoring.</p>')+
+ '<p>Destination · '+address()+' / ~/projects/</p><label>New folder name<input id="target" maxlength="63" value="'+esc(target)+'"></label><p class="small">Only a new folder can be used. A different name starts a separate backup history.</p>'+setupNote()+controls('confirmRestore','Restore and prepare'))
+}
+function dispatchSession(a){
+ if(busy)return
+ const fields={project:live.project||''}
+ switch(a){
+  case 'connection':return connectDialog()
+  case 'trust':return run('connect',formState,'Verifying host and connecting…')
+  case 'new':case 'resume':case 'restore':return openDialog(a)
+  case 'create':return run('new',{project:$('#target').value.trim(),profile:$('#profile').value},'Creating project, backing up and preparing the environment…')
+  case 'sizes':return run('sizes',fields,'Checking file sizes…')
+  case 'applyScope':return run('setScope',{...fields,selection:checkedValues('group').sort((a,b)=>'dwmb'.indexOf(a)-'dwmb'.indexOf(b)).join('')},'Backing up selected files…')
+  case 'packages':return run('packages',fields,'Reading installed packages…')
+  case 'applyPins':return run('setPackages',{...fields,pins:JSON.stringify(checkedValues('pin'))},'Saving the package list…')
+  case 'gpuTest':return run('gpuTest',fields,'Checking a matrix calculation on the GPU…')
+  case 'confirmResume':return run('resume',{project:project.name,approvedPins:JSON.stringify(detail.extras)},'Checking the project and preparing the environment…')
+  case 'confirmRestore':{
+   const target=$('#target').value.trim()
+   return run('restore',{project:project.name,approvedPins:JSON.stringify(detail.extras),stamp:entry.id,target:target===project.name.split('@')[0]?project.name:target},'Verifying files, restoring and preparing the environment…')
+  }
+  case 'prepare':return run('prepare',fields,'Preparing the project environment…')
+  case 'lab':return run('lab',fields,'Opening JupyterLab through SSH…')
+  case 'course':return show('Add a course file','<p>Copy a .py or .ipynb file into <b>'+esc(live.project)+'</b> on '+address()+'. Sparkling keeps your original and backs up the new project copy.</p>'+clickRow('upload',icon('monitor')+'From this Mac · up to 12 MiB')+clickRow('remoteCourse',icon('chip')+'From the DGX home folder')+
+   (['science','pytorch'].includes(live.profile)?clickRow('example',icon('book')+'Add Signal-lab.ipynb · '+(live.profile==='science'?'pandas':'pandas + CUDA')):''))
+  case 'example':return run('example',fields,'Adding Signal-lab.ipynb and verifying the backup…')
+  case 'upload':return run('upload',fields,'Adding the file to your DGX project and checking the backup…')
+  case 'remoteCourse':return run('course',fields,'Checking your remote home folder…')
+  case 'copyCourse':return run('import',{...fields,file:$('#course').value},'Copying and verifying…')
+  case 'save':return run('save',fields,'Backing up saved project files…')
+  case 'focusActive':return refresh(live.project,true)
+  case 'check':return run('check',{},'Checking the connection and active backup…')
+  case 'end':return show('End this session?','<p>Save open editors and use Back up now first. Closing stops JupyterLab and automatic backups. Your reservation stays unchanged.</p>'+controls('disconnect','End session'))
+  case 'disconnect':return run('disconnect',{},'Closing session…')
+ }
+}
+setInterval(async()=>{
+ if($('#clock'))$('#clock').textContent=remaining()
+ if(!connected()||busy||polling)return
+ if(left()<=120&&lastNotice!==live.end){lastNotice=live.end;render()}
+ polling=rpc('status')
+ const result=await polling
+ polling=null
+ if(busy||!result.session)return
+ const previous=live.stamp
+ const follow=active()&&entry===project.entries[0]
+ updateSession(result.session)
+ if(live.stamp&&live.stamp!==previous&&!loading&&!modal.open)await refresh(undefined,follow)
+},1000)
+
+const steps=rows=>'<ol class="steps">'+rows.map(([glyph,title,copy])=>'<li>'+icon(glyph)+'<div><b>'+title+'</b><p>'+copy+'</p></div></li>').join('')+'</ol>'
+const introduction=()=>'<section class="intro"><h1 tabindex="-1">Your first DGX project</h1><p>Keep a copy of your work on this Mac and pick up where you left off on your next reservation.</p>'+
+ steps([['chip','Connect to your reserved device','Join the campus VPN and wait for Direct SSH to be ready.'],
+ ['book','Work inside the project','Create a project, add your course file and save in JupyterLab.'],
+ ['shield','Check the backup before leaving','Choose Back up now and look for your notebook in the latest version.']])+
+ '<div class="actions">'+mainAction()+btn('sample','Try sample project','secondary',busy?'disabled':'')+'</div><p class="small">The sample works offline without an account or a reservation.</p></section>'
+function guide(){
+ if(sample)return show('Explore the wave lab','<p>These three example backups are separate from your own projects. No device is connected.</p>'+steps([['clock','Choose a time','The oldest backup only contains notes.'],['book','Compare the plots','Select the latest backup and use the arrows to compare saved outputs.'],['monitor','Try a recovery','Copy to Mac creates a new, editable folder. Your own backups stay untouched.']])+btn('close','Got it','secondary'))
+ show('Working with Sparkling',steps([['chip','Start a session','Connect to the VPN. Enter your reserved SSH address and local end time. The timer cannot extend a booking.'],
+ ['book','Add your assignment','Choose New project, then Import course file. Work on the project copy in JupyterLab.'],
+ ['shield','Before you leave','Save open editors, then choose Back up now. Check your filename and saved output. Unsaved edits and files outside the project are excluded.'],
+ ['restore','Continue later','Connect to your next device and restore into a new folder. Use Copy to Mac to work on a separate local copy offline.']])+(connected()?'':btn('sample','Try sample project','secondary')))
+}
+function render(){
+ const old=document.activeElement?.dataset?.a
+ const scroll=$('.history')?.scrollTop||0
+ const nav=projects.map((p,i)=>btn('project'+i,icon('folder')+'<span>'+esc(p.name)+'</span>','','title="'+esc(p.name)+'" '+(p===project?'aria-current="true"':'')+(loading?' disabled':''))).join('')
+ const rail='<aside><div class="brand flex">'+logo+'Sparkling</div><div class="between">Projects'+(sample||warning==='tools'?'':btn('new',icon('plus'),'square','aria-label="New project" title="New project"'))+'</div><nav aria-label="Projects">'+nav+'</nav>'+
+ (skipped?'<p class="small">Some history could not be listed.</p>':'')+'<div class="bottom">'+(!sample&&!connected()&&(entry||warning)?btn('sample',icon('book')+'Try sample project','asideButton'):'')+btn('help',icon('help')+'Quick guide','asideButton')+'</div></aside>'
+ const bar=sessionBar()
+ let body
+ if(loading)body='<h2 role="status">Reading local backups…</h2>'
+ else if(!entry&&!connected()&&!sample&&!warning)body=introduction()
+ else if(!entry){
+  const title=warning?'Local history unavailable':working()?esc(live.project):'No local backups yet'
+  const note=warning?errors[warning]:working()?'The first local backup has not been confirmed.':connected()?'Start a notebook project on your reserved DGX.':'Connect to your reservation to create your first notebook project. Saved copies will appear here.'
+  const action=warning==='tools'?'<div class="actions">'+btn('tools','Install Python tools','primary')+btn('reload','Try again','secondary')+'</div>':mainAction()
+  body='<section class="start"><h1>'+(warning==='tools'?'One more step on this Mac':title)+'</h1><p>'+note+'</p>'+action+sessionStrip()+'</section>'
+ }
+ else{
+  const time=new Date(entry.local)
+  const desc=dayFormat.format(time)+' · '+timeFormat.format(time)+' · '+(entry===project.entries[0]?'Latest backup':'Earlier backup')
+  const title='<div class="between title"><div><h1 tabindex="-1">'+esc(project.name)+'</h1><p>'+desc+'</p></div>'+
+   mainAction()+'</div>'+sessionStrip()
+  body=title+'<div class="rule"></div><div class="split">'+historyList()+fileList()+'</div>'
+ }
+ $('#app').classList.toggle('sampleMode',sample)
+ $('#app').innerHTML=rail+'<main>'+bar+'<article>'+feedback()+body+'</article></main>'
+ if($('.history'))$('.history').scrollTop=scroll
+ if(old&&!modal.open){
+  let target=$('[data-a="'+old+'"]')
+  if(target?.disabled&&(old==='prev'||old==='next'))target=$('.output button:not(:disabled)')
+  target?.focus({preventScroll:true})
+ }
+ const image=$('.output img')
+ if(image)image.onerror=()=>image.replaceWith('Saved image unavailable.')
+}
+document.addEventListener('click',e=>{
+ const a=e.target.closest('button')?.dataset.a
+ if(!a)return
+ if(busy&&a!=='close')return
+ if(modal.open&&['connection','new'].includes(a))modal.close()
+ if(a.startsWith('project')){
+  project=projects[Number(a.slice(7))];entry=project.entries[0]
+  if($('.history'))$('.history').scrollTop=0
+  return inspect()
+ }
+ if(a.startsWith('version')){entry=project.entries[Number(a.slice(7))];return inspect()}
+ if(a.startsWith('file')&&detail){
+  const name=detail.files[Number(a.slice(4))].name
+  if(name===detail.selected){expanded=!expanded;return render()}
+  return inspect(name)
+ }
+ switch(a){
+  case 'prev':outputIndex--;return render()
+  case 'next':outputIndex++;return render()
+  case 'retry':return inspect()
+  case 'reload':return refresh()
+  case 'tools':return request('tools').then(r=>r.ready?refresh():show('Apple installer opened','<p>Follow the installer window from Apple. It can take several minutes. When it finishes, choose Try again.</p>'+btn('close','Got it','primary')))
+  case 'refresh':return refresh()
+  case 'reveal':return reveal()
+  case 'close':return modal.close()
+  case 'help':return guide()
+  case 'export':return exportCopy()
+  case 'sample':return switchLibrary()
+  case 'scope':return show('What was verified?','<p>The saved files for this version matched the SHA-256 hashes in the local manifest at the last check. Refresh to check again.</p><p>Files outside the project, unsaved edits and newer changes on a DGX are not covered. Only saved images and text are previewed. No notebook code runs.</p><p>Saved environment · '+esc(detail.profile)+'</p><pre class="pins">'+esc([...detail.packages,...detail.extras].join('\n')||'Python only')+'</pre><p>Included groups · '+esc([['d','datasets'],['w','training files'],['b','archives and binaries'],['m','model files']].filter(([id])=>detail.selection.includes(id)).map(x=>x[1]).join(', ')||'code, notebooks and other files only')+'</p>'+(detail.excluded?'<p class="warning">Left out by choice · '+esc(Object.entries(detail.excluded).map(([k,n])=>(k==='models'?count(n,'model or training file'):count(n,'file')+' in groups that were turned off')).join(', '))+'</p>':'')+'<p class="small">Backup ID · '+esc(entry.id)+'</p>')
+  default:if(!sample)return dispatchSession(a)
+ }
+})
+refresh()
+</script></body></html>

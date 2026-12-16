@@ -1,0 +1,184 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Sparkling · Presentation</title>
+<style>
+:root{--base:#0f1011;--panel:#18191b;--ink:#f1f1ef;--soft:#b6babd;--quiet:#8e9398;--green:#99dfaf;--rule:#ffffff1a;
+ font:16px/1.45 -apple-system,BlinkMacSystemFont,"Segoe UI",system-ui,sans-serif;color:var(--ink);background:#060707;color-scheme:dark}
+*{box-sizing:border-box}html,body{margin:0;height:100%;overflow:hidden}
+.stage{position:fixed;inset:0}
+.deck{width:1280px;height:720px;position:absolute;left:50%;top:50%;transform-origin:center}
+section{position:absolute;inset:0;padding:72px 88px;border-radius:28px;overflow:hidden;opacity:0;visibility:hidden;
+ background:radial-gradient(900px 600px at 8% 100%,#5fbf8233,transparent 70%),radial-gradient(700px 500px at 100% 0%,#5fbf821f,transparent 70%),var(--base);
+ transition:opacity .35s ease,transform .35s ease,visibility 0s .35s;transform:translateY(10px) scale(.99)}
+section.on{opacity:1;visibility:visible;transform:none;transition:opacity .35s ease,transform .35s ease}
+h1,h2,h3,p{margin:0}
+h1{font-size:88px;letter-spacing:-.035em;line-height:1;font-weight:700}
+h2{font-size:52px;letter-spacing:-.03em;line-height:1.05;font-weight:680;max-width:20ch}
+h3{font-size:22px;letter-spacing:-.01em;font-weight:620;margin-bottom:8px}
+.kicker{color:var(--green);font-weight:600;font-size:15px;letter-spacing:.08em;text-transform:uppercase;margin-bottom:18px}
+.lead{font-size:24px;color:var(--soft);max-width:44ch;margin-top:22px;line-height:1.4}
+.grid{display:grid;gap:18px;margin-top:40px}.g3{grid-template-columns:repeat(3,1fr)}.g4{grid-template-columns:repeat(4,1fr)}.g2{grid-template-columns:1fr 1fr}
+.card{background:#ffffff0a;border:1px solid var(--rule);border-radius:20px;padding:24px;box-shadow:inset 0 1px 0 #ffffff12;
+ -webkit-backdrop-filter:blur(20px);backdrop-filter:blur(20px)}
+.card p{color:var(--soft);font-size:17px}
+.num{font-size:15px;color:var(--green);font-weight:650;margin-bottom:14px;display:block}
+.big{font-size:64px;font-weight:700;letter-spacing:-.03em;color:var(--green);line-height:1}
+.shot{position:absolute;right:-60px;bottom:-70px;width:800px;border-radius:14px;box-shadow:0 30px 90px #000c}
+.shot.full{position:static;width:100%;margin-top:28px;box-shadow:0 20px 60px #000a}
+.split{display:grid;grid-template-columns:1fr 1.25fr;gap:48px;align-items:center;height:100%}
+.split img{width:100%;border-radius:12px}
+ul{padding:0;margin:28px 0 0;list-style:none}li{position:relative;padding:12px 0 12px 32px;border-top:1px solid var(--rule);font-size:20px;color:var(--soft)}
+li:before{content:'';position:absolute;left:4px;top:21px;width:10px;height:10px;border-radius:50%;background:var(--green)}
+li b{color:var(--ink);font-weight:600}
+table{border-collapse:collapse;margin-top:30px;font-size:21px;width:100%}td{padding:13px 0;border-top:1px solid var(--rule)}td:last-child{text-align:right;color:var(--green);font-weight:600;font-variant-numeric:tabular-nums}
+.flow{display:flex;align-items:center;gap:14px;margin-top:44px}.flow .card{flex:1;min-height:170px}.arrow{color:var(--green);font-size:28px}
+.title{display:flex;flex-direction:column;justify-content:center;height:100%}
+.title img{width:132px;height:132px;margin-bottom:34px}
+.foot{position:absolute;left:88px;bottom:44px;color:var(--quiet);font-size:15px}
+.tag{display:inline-block;padding:6px 12px;border-radius:999px;background:#99dfaf1f;color:var(--green);font-size:14px;font-weight:600;margin-right:8px}
+.open{color:#efbc78}.open:before{background:#efbc78}
+nav{position:fixed;left:0;right:0;bottom:0;height:3px;background:#ffffff14}nav i{display:block;height:100%;background:var(--green);transition:width .35s ease}
+.hint{position:fixed;right:18px;bottom:14px;color:#ffffff55;font-size:12px}
+@media(prefers-reduced-motion:reduce){section,section.on{transition:none;transform:none}}
+@page{size:1280px 720px;margin:0}
+@media print{
+ html,body,.stage,.deck{position:static;height:auto;overflow:visible;transform:none!important;print-color-adjust:exact;-webkit-print-color-adjust:exact}
+ section,section.on{position:relative;inset:auto;width:1280px;height:720px;opacity:1;visibility:visible;transform:none;transition:none;break-inside:avoid;border-radius:0}
+ section+section{break-before:page}
+ nav,.hint{display:none}
+}
+</style>
+<div class="stage"><div class="deck" id="deck">
+
+<section class="on" aria-label="Title">
+ <div class="title">
+  <img src="images/icon.png" alt="">
+  <h1>Sparkling</h1>
+  <p class="lead">Your DGX Spark reservation ends. Your work stays.</p>
+ </div>
+ <p class="foot">Gökdeniz Kaymaz · PJATK student project · Pilot 0.9.2 · December 2026</p>
+</section>
+
+<section aria-label="The problem">
+ <p class="kicker">The problem</p>
+ <h2>What happens when the reservation ends?</h2>
+ <div class="grid g3">
+  <div class="card"><span class="num">01</span><h3>Reservations end</h3><p>A DGX Spark is booked for a few hours. The next student gets the device.</p></div>
+  <div class="card"><span class="num">02</span><h3>Copies are manual</h3><p>scp and USB sticks are easy to forget at the end of a long session.</p></div>
+  <div class="card"><span class="num">03</span><h3>Verification takes time</h3><p>Was the notebook saved before copying? Did every file arrive intact?</p></div>
+ </div>
+</section>
+
+<section aria-label="The answer">
+ <p class="kicker">The answer</p>
+ <h2 style="max-width:15ch">Keep a local history of your notebooks.</h2>
+ <p class="lead" style="max-width:30ch">Connect once, work in JupyterLab, and get verified backups you can open offline.</p>
+ <img class="shot" style="width:675px;right:35px;bottom:76px" src="images/sample.png" alt="Sparkling showing the Wave-lab sample with backup history and a saved plot">
+</section>
+
+<section aria-label="How a session works">
+ <p class="kicker">A session</p>
+ <h2>Four steps, no terminal.</h2>
+ <div class="flow">
+  <div class="card"><span class="num">Connect</span><p>SSH address and end time. Your own key, no password.</p></div><span class="arrow">→</span>
+  <div class="card"><span class="num">Work</span><p>Pick an environment and open JupyterLab on the DGX.</p></div><span class="arrow">→</span>
+  <div class="card"><span class="num">Back up</span><p>Automatic on a timer, or one click before leaving.</p></div><span class="arrow">→</span>
+  <div class="card"><span class="num">Restore</span><p>Any version into a new folder on the next device.</p></div>
+ </div>
+</section>
+
+<section aria-label="Live session">
+ <div class="split">
+  <div><p class="kicker">Simulated session</p><h2>Everything for the session on one screen.</h2>
+   <ul><li><b>Countdown</b> to the end of the reservation</li><li><b>Back up now</b> and automatic backups</li><li><b>Versions</b> with sizes and saved plots</li></ul></div>
+  <img src="images/live.png" alt="A connected session in Sparkling">
+ </div>
+</section>
+
+<section aria-label="Verified backups">
+ <p class="kicker">Data safety first</p>
+ <h2>What does “Verified” mean?</h2>
+ <ul>
+  <li><b>SHA-256 for every file</b> before a version is listed as verified.</li>
+  <li><b>No silent skips.</b> Files that cannot keep their name are kept under a protected name and reported.</li>
+  <li><b>A failed backup is never shown as complete</b> and never changes an earlier version.</li>
+  <li><b>Old backups stay readable</b> after updating Sparkling. Tested against 0.9.0 and 0.9.1 data.</li>
+ </ul>
+</section>
+
+<section aria-label="Privacy">
+ <p class="kicker">Privacy</p>
+ <h2>Local backups and a direct SSH connection.</h2>
+ <div class="grid g3">
+  <div class="card"><h3>No account</h3><p>Use your school account. Sparkling has no separate sign-up or analytics.</p></div>
+  <div class="card"><h3>Your key</h3><p>Uses your own SSH key and the address the school gives you.</p></div>
+  <div class="card"><h3>Local storage</h3><p>Backups stay in ~/.labport. The DGX downloads packages during setup.</p></div>
+ </div>
+</section>
+
+<section aria-label="Engineering">
+ <p class="kicker">Under the hood</p>
+ <h2>Two desktop clients share one engine.</h2>
+ <div class="grid g3">
+  <div class="card"><h3>macOS</h3><p>Swift window with Liquid Glass on macOS 26 and later, WKWebView interface.</p></div>
+  <div class="card"><h3>Windows</h3><p>Same interface in WebView2, dark title bar and Mica on Windows 11.</p></div>
+  <div class="card"><h3>Engine</h3><p>Python standard library and OpenSSH. The DGX needs Python, venv and the packages for your chosen profile.</p></div>
+ </div>
+ <p class="lead" style="font-size:20px">More than 160 offline tests, including eight interface scenarios that click through the real app window and check keyboard focus and WCAG contrast.</p>
+</section>
+
+<section aria-label="Numbers">
+ <div class="split">
+  <div><p class="kicker">Measured</p><h2>A 5 GiB project on a Mac.</h2>
+   <p class="lead" style="font-size:19px">Local test of hashing, copying and verification. The campus VPN adds transfer time.</p></div>
+  <table>
+   <tr><td>First backup</td><td>23.7 s</td></tr>
+   <tr><td>Nothing changed</td><td>5.7 s</td></tr>
+   <tr><td>One 1 GiB file changed</td><td>10.3 s</td></tr>
+   <tr><td>Verify latest version</td><td>2.7 s</td></tr>
+   <tr><td>Restore into a new folder</td><td>22.2 s</td></tr>
+  </table>
+ </div>
+</section>
+
+<section aria-label="Status">
+ <p class="kicker">Where it stands</p>
+ <h2>What we verified on campus</h2>
+ <ul>
+  <li><b>0.9.0 field trial</b> · Two reservations on the same DGX Spark. After a VPN drop, automatic backup caught the pending edit and all seven files matched in a fresh folder.</li>
+  <li><b>Training resumed</b> · Two CUDA steps matched uninterrupted training. PyTorch reported a GB10 compatibility warning.</li>
+  <li class="open"><b>Next tests</b> · Windows hardware, another DGX and an unassisted student trial.</li>
+  <li class="open"><b>0.9.2 pilot</b> · Mac notarization and Windows publisher signing are pending.</li>
+ </ul>
+</section>
+
+<section aria-label="Thank you">
+ <div class="title">
+  <p class="kicker">Try it now</p>
+  <h1 style="font-size:72px">Try sample project</h1>
+  <p class="lead">Could we try this with a small class? The offline sample lets students compare three versions, find a saved plot and recover an editable copy.</p>
+  <p style="margin-top:34px"><span class="tag">macOS 13+</span><span class="tag">Windows x64 pilot</span><span class="tag">SSH only</span></p>
+ </div>
+</section>
+
+</div></div>
+<nav aria-hidden="true"><i id="bar"></i></nav>
+<p class="hint">← → to move · F for full screen</p>
+<script>
+const slides=[...document.querySelectorAll('section')],deck=document.getElementById('deck')
+let at=Math.max(0,Math.min(slides.length-1,(parseInt(location.hash.slice(1))||1)-1))
+const fit=()=>{deck.style.transform='translate(-50%,-50%) scale('+Math.min(innerWidth/1320,innerHeight/760)+')'}
+const go=n=>{at=Math.max(0,Math.min(slides.length-1,n));slides.forEach((s,i)=>{s.classList.toggle('on',i===at);s.setAttribute('aria-hidden',i!==at)});
+ document.getElementById('bar').style.width=(100*(at+1)/slides.length)+'%';history.replaceState(null,'','#'+(at+1))}
+addEventListener('keydown',e=>{
+ if(['ArrowRight','PageDown',' ','Enter'].includes(e.key)){e.preventDefault();go(at+1)}
+ if(['ArrowLeft','PageUp','Backspace'].includes(e.key)){e.preventDefault();go(at-1)}
+ if(e.key==='Home')go(0);if(e.key==='End')go(slides.length-1)
+ if(e.key==='f'||e.key==='F')document.fullscreenElement?document.exitFullscreen():document.documentElement.requestFullscreen()
+})
+addEventListener('click',e=>go(at+(e.clientX>innerWidth/3?1:-1)))
+addEventListener('resize',fit);fit();go(at)
+</script>
+</html>

@@ -1,0 +1,57 @@
+#!/usr/bin/python3 -I
+"""Local-only fixture. Execute the actual transfer agent in an isolated test HOME."""
+import json,os,sys,subprocess,shlex
+from pathlib import Path
+root=Path(os.environ['HOME']).resolve()
+assert Path(__file__).resolve().parent==root/'bin'
+assert (root/'fixture-only').is_file()
+if (root/'offline').exists():
+    # Like OpenSSH: connection failures exit with 255.
+    print('ssh: connect to host demo.invalid port 22: No route to host', file=sys.stderr)
+    sys.exit(255)
+if 'student@demo.invalid' not in sys.argv:
+    sys.exit('Unknown test destination')
+if (root/'rotate').exists():
+    fp='SHA256:'+'x'*43
+    known=next((x.split('=',1)[1] for x in sys.argv if x.startswith('UserKnownHostsFile=')),None)
+    if not known:
+        sys.exit('REMOTE HOST IDENTIFICATION HAS CHANGED!\nThe fingerprint for the ED25519 key sent by the remote host is\n'+fp+'.')
+    if os.environ.get('SPARK_APPROVED')!=fp:
+        sys.exit('Host key verification failed.')
+    Path(known).write_text('test-only')
+    (root/'rotate').unlink()
+if (root/'challenge').exists():
+    fp='SHA256:'+'y'*43
+    answer=subprocess.check_output([os.environ['SSH_ASKPASS'],'ED25519 key fingerprint is: '+fp+'. Are you sure you want to continue connecting (yes/no/[fingerprint])?'])
+    if answer.decode().strip()!=fp:
+        sys.exit('Host key verification failed.')
+    (root/'challenge').unlink()
+home=root/('second' if (root/'switch').exists() else 'first')
+home.mkdir(exist_ok=True)
+os.environ['HOME']=str(home)
+os.chdir(home)
+cmd=sys.argv[-1]
+if cmd.endswith(' sparkling-probe'):
+    print('[[3,12],true,"empty"]')
+    sys.exit(0)
+if ' -m venv .venv' in cmd:
+    (root/'setup-command').write_text(cmd)
+    # The file holds the pip or venv message to report, as on a real DGX.
+    if (root/'fail-install').exists(): sys.exit((root/'fail-install').read_text() or 1)
+    directory=home/cmd.split()[1]/'.venv/bin'
+    directory.mkdir(parents=True,exist_ok=True)
+    (directory/'jupyter-lab').symlink_to(root/'bin/lab') if not (directory/'jupyter-lab').exists() else None
+    sys.exit(0)
+if ' && exec .venv/bin/python -I -c ' in cmd:
+    if 'torch.cuda' in cmd:
+        print('["Fixture device","13.0",256]')
+    else:
+        print(json.dumps(dict(index=["scipy==1.15.3","pip==24.0","numpy==2.2.6","pandas==2.2.0",
+              "tiny==1.0.post1","next==2.1rc1","kernel==0.4.0+cu130","odd==1!2.0"],direct=["unsafe"])))
+    sys.exit(0)
+if cmd.startswith('cd projects/') and ' && exec ' in cmd:
+    cd,cmd=cmd.split(' && exec ')
+    os.chdir(cd[3:])
+args=shlex.split(cmd)
+assert args[:2]==['python3','-c']
+os.execv('/usr/bin/python3',['python3','-I','-B',*args[1:]])

@@ -1,0 +1,4 @@
+{
+  "name": "PyTorch · CUDA 13 notebook",
+  "packages": ["jupyterlab==4.3.8", "numpy==2.2.6", "matplotlib==3.10.3", "pandas==2.3.3", "torch==2.10.0"]
+}

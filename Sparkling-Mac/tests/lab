@@ -1,0 +1,13 @@
+#!/usr/bin/python3 -I
+"""Loopback-only Jupyter readiness fixture."""
+import os,sys
+from http.server import BaseHTTPRequestHandler,HTTPServer
+class Status(BaseHTTPRequestHandler):
+    def do_GET(self):
+        if self.path!='/api/status' or self.headers['Authorization']!='token '+os.environ['JUPYTER_TOKEN']:
+            return self.send_error(403)
+        self.send_response(200)
+        self.end_headers()
+        self.wfile.write(b'{"kernels":0}')
+port=int(next(i.split('=')[1] for i in sys.argv if i.startswith('--port=')))
+HTTPServer(('127.0.0.1',port),Status).serve_forever()
