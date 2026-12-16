@@ -1,0 +1,33 @@
+name: Installer checks
+on: [push, pull_request, workflow_dispatch]
+permissions:
+  contents: read
+jobs:
+  windows:
+    runs-on: windows-2025
+    timeout-minutes: 18
+    defaults:
+      run:
+        working-directory: Sparkling-Windows
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - name: Build x64 installer
+        run: |
+          python -m pip install uv==0.12.24
+          uv python install 3.12.15 --no-bin --install-dir "$env:RUNNER_TEMP\cpython"
+          $py = "$env:RUNNER_TEMP\cpython\cpython-3.12.15-windows-x86_64-none\python.exe"
+          & $py -m venv .runtime
+          .\.runtime\Scripts\python.exe -m pip install packaging
+          .\.runtime\Scripts\python.exe -B build_installer.py
+      - name: Test Windows bridge and dependencies
+        run: .\.runtime\Scripts\python.exe -B -m unittest test_bridge test_distribution
+      - name: Install, open twice, reinstall and remove
+        run: .\test_install.ps1
+      - uses: actions/upload-artifact@v4
+        with:
+          name: windows-x64-unsigned-test
+          path: Sparkling-Windows/.build/*Setup.exe
+          if-no-files-found: error
+          retention-days: 7

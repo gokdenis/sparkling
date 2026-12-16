@@ -169,6 +169,9 @@ class Bridge:
 
 
 def main():
+    if not (Path(os.environ['SystemRoot'])/'System32/OpenSSH/ssh.exe').exists():
+        ask('The offline sample works without SSH. For a live session, install OpenSSH Client '
+            'in Windows Settings > Optional features, or contact school IT.', 48)
     import webview
     from webview.platforms import winforms
     if winforms.renderer != 'edgechromium':
@@ -214,6 +217,6 @@ if __name__=='__main__':
     try:
         main()
     except Exception:
-        ctypes.windll.user32.MessageBoxW(None,'Check Python 3.12 x64, .NET Framework and Edge WebView2. '
-            'Extract the whole ZIP to a writable folder and reopen Sparkling.cmd.', 'Sparkling',16)
+        ctypes.windll.user32.MessageBoxW(None,'Sparkling could not open. Check Microsoft Edge WebView2 Runtime and .NET Framework 4.8, '
+            'then run the Sparkling installer again. Your backups are kept separately.', 'Sparkling',16)
         raise

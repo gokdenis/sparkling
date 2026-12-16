@@ -11,7 +11,8 @@ ENGINE = ROOT.parent/'Sparkling'
 sys.path.insert(0,str(MAC))
 import sample
 
-NAME = 'Sparkling-0.9.2-Windows'
+VERSION = (ROOT.parent/'VERSION').read_text().strip()
+NAME = f'Sparkling-{VERSION}-Windows'
 REQUIRED = ['pywebview==6.1', 'pythonnet==3.0.5', 'clr_loader==0.2.7.post0',
             'cffi==1.17.1', 'pycparser==2.22', 'proxy_tools==0.1.0',
             'bottle==0.13.4', 'typing_extensions==4.15.0']
@@ -42,7 +43,7 @@ def build(wheels, destination):
             for name,path in sorted(files.items()):
                 out.write(path,NAME+'/'+name)
             out.writestr(NAME+'/requirements.txt','\n'.join(lines)+'\n')
-            out.writestr(NAME+'/Sparkling.cmd',(ROOT/'Sparkling.cmd').read_text().replace('\n','\r\n'))
+            out.writestr(NAME+'/Sparkling.cmd',(ROOT/'Sparkling.cmd').read_text().replace('@VERSION@',VERSION).replace('\n','\r\n'))
     with zipfile.ZipFile(destination) as out:
         if out.testzip() or len(out.namelist())!=len(files)+2:
             raise ValueError('Package check failed')
