@@ -33,8 +33,15 @@ Filename: "{app}\Sparkling.exe"; Description: "Open Sparkling"; Flags: postinsta
 function InitializeSetup(): Boolean;
 var
   Release: Cardinal;
+  VersionText: String;
+  EdgeKey: String;
 begin
   Result := RegQueryDWordValue(HKLM32, 'SOFTWARE\Microsoft\NET Framework Setup\NDP\v4\Full', 'Release', Release) and (Release >= 528040);
   if not Result then
     MsgBox('Install .NET Framework 4.8 via Windows Update and run Setup again.', mbError, MB_OK);
+  if not Result then exit;
+  EdgeKey := 'SOFTWARE\Microsoft\EdgeUpdate\Clients\{F3017226-FE2A-4295-8BDF-00C3A9A7E4C5}';
+  Result := (RegQueryStringValue(HKLM32, EdgeKey, 'pv', VersionText) or RegQueryStringValue(HKCU, EdgeKey, 'pv', VersionText)) and (VersionText <> '') and (VersionText <> '0.0.0.0');
+  if not Result then
+    MsgBox('Install Microsoft Edge WebView2 Evergreen Runtime from https://developer.microsoft.com/microsoft-edge/webview2/ and run Setup again.', mbError, MB_OK);
 end;

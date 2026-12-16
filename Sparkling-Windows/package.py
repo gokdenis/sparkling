@@ -35,7 +35,12 @@ def build(wheels, destination):
         files['wheels/'+wheel.name]=wheel
         lines.append(req+' --hash=sha256:'+hashlib.sha256(wheel.read_bytes()).hexdigest())
     with tempfile.TemporaryDirectory() as tmp:
-        sample.build(Path(tmp))
+        # The simulated DGX uses POSIX filesystem semantics, just like the live host.
+        if sys.platform == 'win32':
+            import shutil
+            shutil.copytree(ROOT/'.build/lesson',tmp,dirs_exist_ok=True)
+        else:
+            sample.build(Path(tmp))
         for path in Path(tmp).rglob('*'):
             if path.is_file():
                 files['core/Sample/'+path.relative_to(tmp).as_posix()]=path
