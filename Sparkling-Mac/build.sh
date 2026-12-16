@@ -27,16 +27,16 @@ cat > "$bundle/Info.plist" <<'PLIST'
 <key>CFBundleIconFile</key><string>AppIcon</string>
 <key>CFBundleName</key><string>Sparkling</string>
 <key>CFBundleExecutable</key><string>Sparkling</string>
-<key>CFBundleIdentifier</key><string>local.sparkling.desktop.local</string>
+<key>CFBundleIdentifier</key><string>io.github.gokdenis.sparkling</string>
 <key>CFBundlePackageType</key><string>APPL</string>
 <key>CFBundleShortVersionString</key><string>0.9.2</string>
-<key>CFBundleVersion</key><string>8</string>
+<key>CFBundleVersion</key><string>9</string>
 <key>NSHighResolutionCapable</key><true/>
 </dict></plist>
 PLIST
 if [ ${#flags[@]} -gt 0 ]; then
     # A separate identity keeps the test app apart from an installed Sparkling.app.
-    /usr/bin/sed -i '' 's/local.sparkling.desktop.local/local.sparkling.desktop.test/' "$bundle/Info.plist"
+    /usr/bin/sed -i '' 's/io.github.gokdenis.sparkling/io.github.gokdenis.sparkling.test/' "$bundle/Info.plist"
 fi
 swiftc -target arm64-apple-macosx13.0 -module-cache-path .build/sparkling-mac-cache ${flags[@]+"${flags[@]}"} main.swift LocalReader.swift SessionBridge.swift -o "$bundle/MacOS/Sparkling"
 # SPARKLING_SIGN names a signing identity, for example "Developer ID Application: NAME (TEAM)".

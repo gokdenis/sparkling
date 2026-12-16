@@ -2,6 +2,10 @@
 
 Sparkling keeps verified copies of your coursework on your Mac across time-limited DGX sessions. A reservation, campus VPN access and a ready Direct SSH account come from your school.
 
+## Install the Mac pilot
+
+Extract the release ZIP, drag Sparkling.app to Applications and open it. Install Apple’s Command Line Tools if prompted, then reopen Sparkling. The offline sample works without a reservation.
+
 ## Try the sample offline
 
 1. Open Sparkling and choose **Try sample project**. If you already have backups, look in the lower left while disconnected.
@@ -72,13 +76,13 @@ The preview shows saved PNG and text without running notebook code. HTML and wid
 
 ## Requirements
 
-Development build for Apple Silicon, targeting macOS 13 or later. Requires /usr/bin/python3 from Apple's Command Line Tools or Xcode. If it is missing, the app offers Apple's installer (tested with Python 3.9.6). Also requires OpenSSH and a remote Python 3.9+ for the starter profile or 3.10+ for notebooks, with venv and package versions compatible with the bundled profile. Tested on the development Mac with temporary devices and a loopback SSH server. The 0.9.0 desktop service passed an assisted campus recovery test across two reservations on the same DGX. A student trial through the full Mac interface and a second physical host are still pending. It does not include Windows support. It is locally signed and has no Apple notarization.
+Pilot for Apple silicon, targeting macOS 13 or later. Requires /usr/bin/python3 from Apple's Command Line Tools or Xcode. If it is missing, the app offers Apple's installer (tested with Python 3.9.6). Also requires OpenSSH and a remote Python 3.9+ for the starter profile or 3.10+ for notebooks, with venv and package versions compatible with the bundled profile. Tested on the development Mac with temporary devices and a loopback SSH server. The 0.9.0 desktop service passed an assisted campus recovery test across two reservations on the same DGX. A student trial through the full Mac interface and a second physical host are still pending. It does not include Windows support.
 
 On macOS 26 and later the sidebar uses Liquid Glass. Earlier versions show the standard sidebar material. With Reduce transparency turned on, the sidebar is solid. Drag the window by the top of the sidebar or the top edge of the window. Run `bash shots.sh` to regenerate the images in [docs/images](../docs/images) from the app itself.
 
 ## Signed release
 
-Development builds are signed locally and open without a warning only on the Mac that built them. For distribution to students, use a Developer ID Application certificate and notarize the build. The current pilot has no notarization.
+Development builds are signed locally and open without a warning only on the Mac that built them. For distribution to students, use a Developer ID Application certificate and notarize the build.
 
 1. In Xcode, open Settings → Accounts, select the team, choose Manage Certificates and add a **Developer ID Application** certificate. Only the account holder can create it.
 2. Create an app-specific password at account.apple.com under Sign-In and Security. Then store it for notarytool. The command asks for the password itself:

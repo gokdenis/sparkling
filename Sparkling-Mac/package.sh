@@ -12,13 +12,14 @@ ditto -c -k --norsrc --keepParent "$dir" "$stage/$name.zip"
 # SPARKLING_NOTARY names a notarytool keychain profile (see README "Signed release").
 # The app must then be signed with a Developer ID Application identity (build.sh SPARKLING_SIGN).
 if [ -n "${SPARKLING_NOTARY:-}" ]; then
-    codesign -dvv "$dir/Sparkling.app" 2>&1 | grep -q '^Authority=Developer ID Application:' \
+    codesign -dvv "$dir/Sparkling.app" 2>&1 | grep >/dev/null '^Authority=Developer ID Application:' \
         || { echo "Notarization needs a Developer ID Application signature. Rebuild with SPARKLING_SIGN." >&2; exit 1; }
-    codesign -dvv "$dir/Sparkling.app" 2>&1 | grep -q 'flags=0x10000(runtime)' || { echo "Hardened runtime missing." >&2; exit 1; }
+    codesign -dvv "$dir/Sparkling.app" 2>&1 | grep >/dev/null 'flags=0x10000(runtime)' || { echo "Hardened runtime missing." >&2; exit 1; }
     result=$(xcrun notarytool submit "$stage/$name.zip" --keychain-profile "$SPARKLING_NOTARY" --wait --output-format json)
     status=$(/usr/bin/python3 -c 'import json,sys; print(json.loads(sys.argv[1])["status"])' "$result")
+    id=$(/usr/bin/python3 -c 'import json,sys; print(json.loads(sys.argv[1])["id"])' "$result")
+    echo "Notarization $id: $status"
     if [ "$status" != Accepted ]; then
-        id=$(/usr/bin/python3 -c 'import json,sys; print(json.loads(sys.argv[1])["id"])' "$result")
         xcrun notarytool log "$id" --keychain-profile "$SPARKLING_NOTARY" >&2 || true
         echo "Notarization: $status" >&2; exit 1
     fi
@@ -33,7 +34,7 @@ app="$stage/check/$name/Sparkling.app"
 codesign --verify --deep --strict --verbose=2 "$app"
 if [ -n "${SPARKLING_NOTARY:-}" ]; then
     xcrun stapler validate "$app"
-    spctl --assess --type execute --verbose=2 "$app" 2>&1 | tee /dev/stderr | grep -q 'source=Notarized Developer ID'
+    spctl --assess --type execute --verbose=2 "$app" 2>&1 | tee /dev/stderr | grep >/dev/null 'source=Notarized Developer ID'
 fi
 plutil -lint "$app/Contents/Info.plist"
 test -x "$app/Contents/MacOS/Sparkling"

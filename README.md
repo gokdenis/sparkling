@@ -87,7 +87,9 @@ Sparkling does that part for you. Connect once, work in JupyterLab as usual, and
 
 ## Try it in one minute
 
-No reservation needed. [Build the app from source](#build-from-source), then open **Sparkling.app** on macOS or **Sparkling.cmd** on Windows and choose **Try sample project**.
+No reservation needed. [Download Sparkling for Mac](https://github.com/gokdenis/sparkling/releases/download/v0.9.2-mac.9/Sparkling-0.9.2-Mac.zip) (Apple silicon, macOS 13+). Unzip, drag **Sparkling.app** into Applications and open it. Install Apple’s Command Line Tools if prompted. Choose **Try sample project**.
+
+For the Windows pilot, [build from source](#build-from-source) and open **Sparkling.cmd** in the extracted ZIP.
 
 1. Pick a time in **Backup history**. The oldest version only has notes.
 2. Open the latest version and use the arrows to compare the saved plots.
@@ -126,7 +128,7 @@ Only eligible files saved inside the selected project are included. Save open ed
 
 ## Status
 
-**0.9.2 · development builds.** The Mac app is locally signed and not notarized by Apple.
+**0.9.2 · pilot.** [Mac build 9](https://github.com/gokdenis/sparkling/releases/tag/v0.9.2-mac.9) is Developer ID signed and notarized by Apple. Local builds use ad hoc signing by default.
 
 - **Hardware trial with 0.9.0.** The Mac desktop service completed an assisted two-reservation test on the same DGX Spark. After a VPN interruption, automatic backup captured the pending edit. All seven files matched their original SHA-256 digests in a fresh folder before the notebook ran again. CUDA checks passed on the GB10 with a PyTorch compute capability warning.
 - **Automated.** More than 160 offline tests cover the backup engine, the Mac service, the Windows bridge and eight interface scenarios that click through the real app window, including keyboard focus and WCAG contrast.
