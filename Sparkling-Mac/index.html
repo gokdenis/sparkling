@@ -242,8 +242,8 @@ const errors={
  location:'Choose a writable folder outside Sparkling and its backup history. Your original backup is unchanged.',
  space:'There is not enough space for this copy. Free up space or choose another drive.',
  copy:'Could not finish the copy. Check the destination and try again.',
- runtime:'The local reader could not start. Check that Python 3 is available on this Mac, then refresh.',
- tools:'Sparkling uses the Python that comes with Apple\u2019s Command Line Tools. Choose Install Python tools, complete Apple\u2019s installer, then choose Try again. Your backups are not affected.',
+ runtime:'The local reader could not start. Restart Sparkling or reinstall the app. Your backups are kept separately.',
+ tools:'Reinstall Sparkling from the original installer and try again. Your backups are kept separately.',
  unavailable:'Sparkling could not read local history. Check access to your backup folder, then refresh.',
  browser:'Open Sparkling.app to inspect backups on this Mac. The browser has no access to the local reader.',
  verification:'Verification failed. The saved files may be incomplete, changed or unreadable. Preview is unavailable. Try another backup or refresh.'
@@ -377,7 +377,6 @@ const address=()=>esc(live.host||'DGX Spark')
 function sessionBar(){
  if(sample)return '<header class="between"><span class="flex sampleBar">'+icon('book')+'Sample project · Offline</span>'+btn('sample',icon('left')+'Back to my projects')+'</header>'
  const state=live.state==='uncertain'?'Check connection':connected()?'Connected':live.state==='ended'?'Session ended':'Offline'
- // Without Apple's Python nothing can connect, so offer no connection control.
  const connection=warning==='tools'?'<span class="flex">'+icon('chip')+'<b>'+address()+'</b><span>'+state+'</span></span>':btn('connection',icon('chip')+'<b>'+address()+'</b><span class="'+(live.state==='connected'?'positive':connected()?'warning':'')+'">'+state+'</span>'+icon('down'),'','title="Session settings"')
  const clock=connected()?'<span class="flex" title="Local end time '+shortClock(live.end)+'">'+icon('clock')+'<time id="clock">'+remaining()+'</time></span>':'<span class="flex">'+icon('monitor')+'On this Mac</span>'
  return '<header class="between">'+connection+'<div class="flex">'+clock+'<span class="sep"></span>'+btn('refresh',icon('refresh')+'Refresh','',loading?'disabled':'')+'</div></header>'
@@ -666,8 +665,8 @@ function render(){
  else if(!entry){
   const title=warning?'Local history unavailable':working()?esc(live.project):'No local backups yet'
   const note=warning?errors[warning]:working()?'The first local backup has not been confirmed.':connected()?'Start a notebook project on your reserved DGX.':'Connect to your reservation to create your first notebook project. Saved copies will appear here.'
-  const action=warning==='tools'?'<div class="actions">'+btn('tools','Install Python tools','primary')+btn('reload','Try again','secondary')+'</div>':mainAction()
-  body='<section class="start"><h1>'+(warning==='tools'?'One more step on this Mac':title)+'</h1><p>'+note+'</p>'+action+sessionStrip()+'</section>'
+  const action=warning==='tools'?'<div class="actions">'+btn('reload','Try again','secondary')+'</div>':mainAction()
+  body='<section class="start"><h1>'+(warning==='tools'?'Sparkling needs repair':title)+'</h1><p>'+note+'</p>'+action+sessionStrip()+'</section>'
  }
  else{
   const time=new Date(entry.local)
@@ -708,7 +707,6 @@ document.addEventListener('click',e=>{
   case 'next':outputIndex++;return render()
   case 'retry':return inspect()
   case 'reload':return refresh()
-  case 'tools':return request('tools').then(r=>r.ready?refresh():show('Apple installer opened','<p>Follow the installer window from Apple. It can take several minutes. When it finishes, choose Try again.</p>'+btn('close','Got it','primary')))
   case 'refresh':return refresh()
   case 'reveal':return reveal()
   case 'close':return modal.close()

@@ -139,7 +139,7 @@ Only eligible files saved inside the selected project are included. Save open ed
 <details>
 <summary><b>Mac client</b></summary>
 
-Use an Apple silicon Mac with macOS 13 or later, Swift, Apple command line tools and a working `/usr/bin/python3`.
+Use an Apple silicon Mac with macOS 13 or later, Xcode or Apple command line tools and [uv](https://docs.astral.sh/uv/). The build places a private Python 3.13 in the app, so students need neither.
 
 ```sh
 cd Sparkling-Mac

@@ -121,8 +121,8 @@ final class SessionBridge: NSObject, WKScriptMessageHandlerWithReply {
 
     private func start() throws {
         let process = Process()
-        process.executableURL = URL(fileURLWithPath:"/usr/bin/python3")
-        process.arguments = ["-I","-B","-S",Bundle.main.resourceURL!.appendingPathComponent("core/desktop.py").path]
+        process.executableURL = LocalReader.worker
+        process.arguments = ["desktop"]
         let stdin = Pipe(), stdout = Pipe()
         process.standardInput = stdin
         process.standardOutput = stdout
@@ -156,7 +156,7 @@ final class SessionBridge: NSObject, WKScriptMessageHandlerWithReply {
             if let obj = try JSONSerialization.jsonObject(with:reply) as? [String:Any] { return obj }
         } catch { }
         close()
-        return ["message":"Session worker unavailable. Check Python 3 and reconnect.","session":["state":"offline"]]
+        return ["message":"Session worker unavailable. Restart Sparkling. If this persists, reinstall the app.","session":["state":"offline"]]
     }
 
     func close() {

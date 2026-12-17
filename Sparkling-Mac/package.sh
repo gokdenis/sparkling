@@ -2,7 +2,7 @@
 set -euo pipefail
 cd "$(dirname "$0")"
 stage=$(mktemp -d)
-version=$(sed -n 's:.*<key>CFBundleShortVersionString</key><string>\(.*\)</string>.*:\1:p' build.sh)
+version=$(cat ../VERSION)
 name="Sparkling-$version-Mac"
 dir="$stage/$name"
 mkdir -p "$dir" "$stage/check"
@@ -40,14 +40,29 @@ plutil -lint "$app/Contents/Info.plist"
 test -x "$app/Contents/MacOS/Sparkling"
 resources="$app/Contents/Resources"
 cmp index.html "$resources/index.html"
-for f in reader.py desktop.py tunnel.py fingerprint; do cmp "$f" "$resources/core/$f"; done
+for f in reader.py desktop.py tunnel.py; do cmp "$f" "$resources/core/$f"; done
+cmp fingerprint "$resources/core/fingerprint.py"
+cmp askpass.sh "$resources/core/fingerprint"
 test -x "$resources/core/fingerprint"
+# The private runtime: one signed helper, one library, the standard library archive.
+worker="$app/Contents/MacOS/SparklingWorker"
+test -x "$worker"
+test -s "$resources/python313.zip" -a -s "$resources/Python-LICENSE.txt"
+# Nothing may point at the build machine: only system libraries or the app itself.
+if otool -L "$worker" "$app/Contents/Frameworks/libpython3.13.dylib" | grep -v ':$' \
+    | grep -vE '^\s+(@executable_path/|/usr/lib/|/System/Library/)'; then
+    echo "Runtime links outside the app" >&2; exit 1
+fi
+set +e; "$worker" python -c 1; code=$?; set -e
+test "$code" = 64
+set +e; "$resources/core/fingerprint" "Password:"; code=$?; set -e
+test "$code" = 1
 for f in python notebook science pytorch; do cmp "../Sparkling/profiles/$f.json" "$resources/core/profiles/$f.json"; done
 for source in labport transfer environments storage session onboarding; do
     cmp "../Sparkling/$source.py" "$resources/core/$source.py"
 done
-test "$(find "$resources" -type f | wc -l | tr -d ' ')" = 24
-HOME="$stage/check" /usr/bin/python3 -I -B -S "$resources/core/reader.py" <<<'{"action":"list"}' | grep -F '"projects": []'
+test "$(find "$resources" -type f | wc -l | tr -d ' ')" = 27
+HOME="$stage/check" "$worker" reader <<<'{"action":"list"}' | grep -F '"projects": []'
 test "$(plutil -extract CFBundleShortVersionString raw "$app/Contents/Info.plist")" = "$version"
 /usr/bin/python3 -B sample.py "$stage/reference"
 diff -r "$stage/reference" "$resources/core/Sample"

@@ -6,11 +6,9 @@ final class LocalReader: NSObject, WKScriptMessageHandlerWithReply {
     private let queue = DispatchQueue(label: "sparkling.history", qos: .userInitiated)
     private(set) var exporting = false
     private let index: URL
-    private let reader: URL
 
     override init() {
         index = Bundle.main.url(forResource: "index", withExtension: "html")!
-        reader = Bundle.main.resourceURL!.appendingPathComponent("core/reader.py")
         super.init()
     }
 
@@ -20,26 +18,12 @@ final class LocalReader: NSObject, WKScriptMessageHandlerWithReply {
         guard message.frameInfo.isMainFrame,
               message.frameInfo.request.url?.standardizedFileURL == index.standardizedFileURL,
               let request = message.body as? [String:String],
-              let action = request["action"], ["list", "inspect", "reveal", "export", "tools"].contains(action),
+              let action = request["action"], ["list", "inspect", "reveal", "export"].contains(action),
               request["destination"] == nil,
               !(action == "reveal" && request["library"] != nil),
               let input = try? JSONSerialization.data(withJSONObject: request),
               input.count < 32768 else {
             replyHandler(nil, "Unavailable request")
-            return
-        }
-        if action == "tools" {
-            // Opens Apple's own installer window. No terminal and no administrator prompt from Sparkling.
-            if LocalReader.pythonReady() { replyHandler(#"{"ready":true}"#, nil); return }
-            #if !TEST
-            let install = Process()
-            install.executableURL = URL(fileURLWithPath: "/usr/bin/xcode-select")
-            install.arguments = ["--install"]
-            install.standardOutput = FileHandle.nullDevice
-            install.standardError = FileHandle.nullDevice
-            try? install.run()
-            #endif
-            replyHandler(#"{"ready":false,"started":true}"#, nil)
             return
         }
         if action == "export" {
@@ -115,35 +99,19 @@ final class LocalReader: NSObject, WKScriptMessageHandlerWithReply {
         }
     }
 
-    private static var pythonFound = false
-
-    // On a new Mac /usr/bin/python3 is only a placeholder until Apple's
-    // Command Line Tools or Xcode are installed.
+    static let worker = Bundle.main.executableURL!.deletingLastPathComponent().appendingPathComponent("SparklingWorker")
     static func pythonReady() -> Bool {
         #if TEST
         if CommandLine.arguments.contains("--no-tools") { return false }
         #endif
-        if pythonFound { return true }
-        let select = Process(), output = Pipe()
-        select.executableURL = URL(fileURLWithPath: "/usr/bin/xcode-select")
-        select.arguments = ["-p"]
-        select.standardOutput = output
-        select.standardError = FileHandle.nullDevice
-        guard (try? select.run()) != nil else { return false }
-        let data = output.fileHandleForReading.readDataToEndOfFile()
-        select.waitUntilExit()
-        guard select.terminationStatus == 0,
-              let folder = String(data: data, encoding: .utf8)?.trimmingCharacters(in: .whitespacesAndNewlines)
-        else { return false }
-        pythonFound = FileManager.default.isExecutableFile(atPath: folder + "/usr/bin/python3")
-        return pythonFound
+        return FileManager.default.isExecutableFile(atPath: worker.path)
     }
 
     private func query(_ input: Data) -> String {
         guard LocalReader.pythonReady() else { return #"{"error":"tools"}"# }
         let process = Process()
-        process.executableURL = URL(fileURLWithPath: "/usr/bin/python3")
-        process.arguments = ["-I", "-B", "-S", reader.path]
+        process.executableURL = LocalReader.worker
+        process.arguments = ["reader"]
         let stdin = Pipe(), stdout = Pipe()
         process.standardInput = stdin
         process.standardOutput = stdout

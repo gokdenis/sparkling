@@ -28,9 +28,13 @@ foreach ($i in 1,2) {
 }
 & .\core\fingerprint.exe "Password:"
 if ($LASTEXITCODE -ne 1) { throw 'Helper accepted an unrelated prompt' }
+# The expected refusal leaves exit code 1 behind. The job reports the last native exit code.
+$global:LASTEXITCODE = 0
 Pop-Location
 Install-Sparkling
 Test-History
 $result = Start-Process "$root\unins000.exe" -ArgumentList '/VERYSILENT /NORESTART' -Wait -PassThru
 if ($result.ExitCode -ne 0 -or (Test-Path "$root\Sparkling.exe")) { throw 'Uninstall failed' }
 Test-History
+Write-Host 'Install, reinstall and removal kept the backup history'
+exit 0
