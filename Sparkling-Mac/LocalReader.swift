@@ -18,7 +18,7 @@ final class LocalReader: NSObject, WKScriptMessageHandlerWithReply {
         guard message.frameInfo.isMainFrame,
               message.frameInfo.request.url?.standardizedFileURL == index.standardizedFileURL,
               let request = message.body as? [String:String],
-              let action = request["action"], ["list", "inspect", "reveal", "export"].contains(action),
+              let action = request["action"], ["list", "inspect", "reveal", "export", "progress"].contains(action),
               request["destination"] == nil,
               !(action == "reveal" && request["library"] != nil),
               let input = try? JSONSerialization.data(withJSONObject: request),

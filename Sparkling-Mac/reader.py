@@ -61,6 +61,23 @@ def local_stamp(stamp):
     return utc.astimezone().isoformat()
 
 
+def usage(workspace, stamps):
+    """Bytes of distinct saved files across versions.
+
+    Unchanged files are cloned between versions on APFS and count once here.
+    """
+    seen = set()
+    total = 0
+    for stamp in stamps:
+        directory = checked(workspace.store / stamp)
+        info = json.loads(checked(directory / 'manifest.json').read_bytes())
+        for name, digest in info['files'].items():
+            if digest not in seen:
+                seen.add(digest)
+                total += located(directory, info, name).lstat().st_size
+    return total
+
+
 def catalog(state):
     root = checked(state / 'snapshots')
     result = []
@@ -80,7 +97,12 @@ def catalog(state):
                     except ValueError:
                         skipped += 1
                 if rows:
-                    result.append(dict(name=path.name, entries=rows))
+                    project = dict(name=path.name, entries=rows)
+                    try:
+                        project['bytes'] = usage(workspace, [row['id'] for row in rows])
+                    except (ValueError, OSError, KeyError, TypeError, AttributeError):
+                        pass  # The list still works. Each version is verified when opened.
+                    result.append(project)
             except (ValueError, OSError):
                 skipped += 1
     result.sort(key=lambda project: project['entries'][0]['id'], reverse=True)
@@ -282,6 +304,24 @@ def export_copy(state, request, protected):
 
 
 SAMPLE = here / 'Sample'
+PROGRESS = 'progress.json'
+
+
+def progress(state):
+    """The transfer the session service is running, if any. Read only."""
+    path = checked(checked(state / 'sessions') / PROGRESS)
+    try:
+        info = json.loads(path.read_bytes()[:4096])
+    except FileNotFoundError:
+        return {}
+    numbers = [info.get(k) for k in ('done', 'total', 'started', 'updated')]
+    if (info.get('kind') not in ('backup', 'restore')
+            or not all(type(n) in (int, float) and n >= 0 for n in numbers)
+            or info['done'] > info['total'] or info['started'] > info['updated']
+            # A file left behind by a stopped service is not a running transfer.
+            or abs(datetime.now(timezone.utc).timestamp() - info['updated']) > 30):
+        return {}
+    return dict(transfer={k: info[k] for k in ('kind', 'done', 'total', 'started', 'updated')})
 
 
 def handle(request, state=labport.STATE):
@@ -294,6 +334,8 @@ def handle(request, state=labport.STATE):
         checked(state)
         if request == {'action':'list'}:
             return catalog(state)
+        if request == {'action':'progress'}:
+            return progress(state)
         if request.get('action') == 'export':
             return export_copy(state, request, protected)
         if request.get('action') == 'inspect':

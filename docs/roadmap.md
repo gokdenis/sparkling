@@ -10,7 +10,7 @@ Published pilot: [0.9.2 Mac build 9](https://github.com/gokdenis/sparkling/relea
 
 ## 0.11 · Student experience
 
-Guide connection and recovery from VPN, key, disk, package and Jupyter errors. Distinguish the last verified version from newer edits. Show transfer progress, excluded files and model weights, deadline risk and exit warnings. Add storage totals and safe cleanup with last-good protection. Evaluate external disks and retention. Review focus, scale, long paths, platform consistency, accessibility and support links.
+Guide connection and recovery from VPN, key, disk, package and Jupyter errors. Distinguish the last verified version from newer edits. Show transfer progress, excluded files and model weights, deadline risk and exit warnings. Add storage totals and safe cleanup with last-good protection. *On the experience-0.11 branch: backup size per project, and progress with time left for backups and restores, also during automatic backups. Tested offline on the Mac; cleanup not started.* Evaluate external disks and retention. Review focus, scale, long paths, platform consistency, accessibility and support links.
 
 ## 0.12 · Reliability and maintenance
 

@@ -44,6 +44,49 @@ class TestReader(unittest.TestCase):
         self.assertEqual([x['name'] for x in data['projects']],['signals@other','signals@lab'])
         self.assertEqual(data['skipped'],1)
 
+    def test_usage_counts_unchanged_files_once(self):
+        make(self.root,files={'data.csv':b'x'*1000,'notes.py':b'print(1)'})
+        make(self.root,stamp='20261215T163215789040Z',files={'data.csv':b'x'*1000,'notes.py':b'print(22)'})
+        project=reader.handle({'action':'list'},self.root)['projects'][0]
+        self.assertEqual(len(project['entries']),2)
+        self.assertEqual(project['bytes'],1000+8+9)
+
+    def test_usage_missing_file_keeps_listing(self):
+        damaged=make(self.root)
+        (damaged/'files'/'notes.py').unlink()
+        project=reader.handle({'action':'list'},self.root)['projects'][0]
+        self.assertEqual(project['name'],'signals@lab')
+        self.assertNotIn('bytes',project)
+
+    def test_progress_from_the_session_service(self):
+        import time
+        from unittest.mock import patch
+        import desktop
+        self.assertEqual(reader.handle({'action':'progress'},self.root),{})
+        service=desktop.Desktop()
+        with patch.object(desktop.core,'STATE',self.root):
+            service.progress('backup',512,2048,time.time()-4)
+            shown=reader.handle({'action':'progress'},self.root)['transfer']
+            self.assertEqual((shown['kind'],shown['done'],shown['total']),('backup',512,2048))
+            self.assertEqual(service.status['transfer']['done'],512)
+            service.progress_done()
+        self.assertEqual(reader.handle({'action':'progress'},self.root),{})
+        self.assertNotIn('transfer',service.status)
+
+    def test_progress_ignores_stale_or_invalid_files(self):
+        import time
+        folder=self.root/'sessions'
+        folder.mkdir(parents=True)
+        now=time.time()
+        for info in (dict(kind='backup',done=1,total=2,started=now-100,updated=now-90),
+                     dict(kind='backup',done=3,total=2,started=now,updated=now),
+                     dict(kind='delete',done=1,total=2,started=now,updated=now),
+                     dict(kind='backup',done='1',total=2,started=now,updated=now)):
+            (folder/'progress.json').write_text(json.dumps(info))
+            self.assertEqual(reader.handle({'action':'progress'},self.root),{},info)
+        (folder/'progress.json').write_text('not json')
+        self.assertEqual(reader.handle({'action':'progress'},self.root)['error'],'unavailable')
+
     def test_no_write(self):
         make(self.root)
         def snapshot():

@@ -89,5 +89,13 @@ for(const b of document.querySelectorAll('button,a,input,select,summary')){
  if(!r.width)continue
  if(r.top<(r.left<(innerWidth<980?212:252)?52:14))problems.push('control under window drag region: '+(b.dataset.a||b.textContent.trim().slice(0,20)))
 }
+// Transfer progress wording.
+const M=1048576
+for(const [t,expected] of [
+ [{kind:'backup',done:M,total:4*M,started:0,updated:6},'Backing up · 1 MiB of 4 MiB · less than a minute left'],
+ [{kind:'restore',done:M,total:21*M,started:0,updated:6},'Restoring · 1 MiB of 21 MiB · about 2 min left'],
+ [{kind:'backup',done:M,total:4*M,started:0,updated:1},'Backing up · 1 MiB of 4 MiB'],
+ [{kind:'backup',done:10,total:M-1,started:0,updated:9},''],
+ [undefined,'']])if(transferText(t)!==expected)problems.push('progress text: '+transferText(t))
 if(problems.length)throw Error(problems.join(' | '))
 return 'PASS'

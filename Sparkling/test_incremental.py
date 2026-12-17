@@ -27,6 +27,31 @@ class Incremental(unittest.TestCase):
         self.small.write_bytes(b'old')
         self.first = self.w.save()
 
+    def test_progress_reports_save_and_restore(self):
+        reports = []
+        self.w.progress = lambda *row: reports.append(row)
+        self.big.write_bytes(b'b' * 2_000_000)
+        with contextlib.redirect_stdout(io.StringIO()):
+            stamp = self.w.save()
+            backup = [r for r in reports if r[0] == 'backup']
+            self.assertEqual(backup[0][1], 0)
+            self.assertEqual(backup[-1][1:3], (2_000_000, 2_000_000))
+            self.assertEqual([r[1] for r in backup], sorted(r[1] for r in backup))
+            reports.clear()
+            self.w.restore(stamp, 'copy')
+        restore = [r for r in reports if r[0] == 'restore']
+        self.assertEqual(restore[-1][1:3], (2_000_003, 2_000_003))
+        self.assertEqual((self.root.parent/'copy/large.bin').read_bytes(), b'b' * 2_000_000)
+
+    def test_failing_progress_never_stops_a_save(self):
+        def broken(*row):
+            raise OSError('disk full')
+        self.w.progress = broken
+        self.small.write_bytes(b'changed')
+        with contextlib.redirect_stdout(io.StringIO()):
+            stamp = self.w.save()
+        self.assertEqual((self.w.store/stamp/'files/lesson.py').read_bytes(), b'changed')
+
     def test_equal_size_edit_and_noop(self):
         info = self.small.stat()
         self.small.write_bytes(b'new')

@@ -254,6 +254,22 @@ async function request(action,fields={}){
  try{return JSON.parse(await reader.postMessage({action,...fields,...(sample?{library:"sample"}:{})}))}
  catch{return {error:'runtime'}}
 }
+// Transfers under 1 MiB finish before a progress line would help.
+function transferText(t){
+ if(!t||!(t.total>=1048576))return ''
+ const name=t.kind==='restore'?'Restoring':'Backing up'
+ let text=name+' · '+amount(t.done)+' of '+amount(t.total)
+ const spent=t.updated-t.started
+ if(spent>=3&&t.done>0&&t.done<t.total){
+  const rest=(t.total-t.done)*spent/t.done
+  text+=rest<60?' · less than a minute left':' · about '+Math.ceil(rest/60)+' min left'
+ }
+ return text
+}
+function showProgress(t){
+ const line=$('.progress'), text=transferText(t)
+ if(line&&text)line.textContent=text
+}
 function report(s){$('#message').textContent=s;setTimeout(()=>{if($('#message').textContent===s)$('#message').textContent=''},3500)}
 async function switchLibrary(){
  if(connected()||busy)return
@@ -331,7 +347,8 @@ function historyList(){
   const selected=row.id===entry.id
   return date+btn('version'+i,'<span><time>'+clock+'</time>'+(label?'<small>'+label+'</small>':'')+'</span>'+(selected?icon('right'):''),'','title="'+esc(row.local)+'" '+(selected?'aria-current="true"':''))
  }).join('')
- return '<section class="history"><h2>Backup history</h2>'+rows+'<div class="where flex">'+icon('monitor')+'Local time</div></section>'
+ const used=project.bytes==null?'':'<p class="small usage" title="Unchanged files are shared between backups on APFS disks and counted once.">'+count(project.entries.length,'backup')+' · '+amount(project.bytes)+' on this Mac</p>'
+ return '<section class="history"><h2>Backup history</h2>'+rows+'<div class="where flex">'+icon('monitor')+'Local time</div>'+used+'</section>'
 }
 function preview(){
  const {pages,reason,skipped}=detail.preview
@@ -447,7 +464,8 @@ function feedback(){
  if(!note&&working()&&live.final)note='Final backup checked. Save any later edits in JupyterLab and use Back up now.'
  if(!note&&connected()&&left()<=120)note='Time is running out. Save your open editors in JupyterLab, then back up now.'
  if(!note&&connected()&&!live.gpu)note='SSH works, but the GPU check did not pass. Check your assigned device.'
- return (busy?'<p role="status" class="progress">'+esc(busy)+'</p>':'')+(note?'<p class="notice" role="alert">'+esc(note)+'</p>':'')
+ const automatic=!busy&&working()&&transferText(live.transfer)
+ return (busy?'<p role="status" class="progress">'+esc(busy)+'</p>':automatic?'<p role="status" class="progress">'+esc('Automatic backup · '+automatic.replace(/^Backing up · /,''))+'</p>':'')+(note?'<p class="notice" role="alert">'+esc(note)+'</p>':'')
 }
 async function rpc(action,fields={}){
  if(sample)return {message:'Return to your projects before connecting.'}
@@ -463,7 +481,17 @@ async function run(action,fields={},label='Working…'){
  if(busy)return
  busy=label;issue='';modal.close();render()
  if(polling)await polling
+ // The session bridge answers one request at a time. Read progress from this Mac meanwhile.
+ let reading=false
+ const watch=['save','restore','resume','new','import','example','upload','check','setScope','setPackages'].includes(action)&&setInterval(async()=>{
+  if(reading)return
+  reading=true
+  const data=await request('progress')
+  reading=false
+  if(busy===label)showProgress(data.transfer)
+ },1000)
  const result=await rpc(action,fields)
+ if(watch)clearInterval(watch)
  busy=''
  if(result?.cancelled){render();return}
  if(result?.session)live=result.session

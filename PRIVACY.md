@@ -16,7 +16,7 @@ Sparkling stores its backup history in the `.labport` folder in your home folder
 |---|---|
 | `config.json` | The last SSH address (`user@host`), port, the path to your key file, project name and profile. The key itself is never copied or read by Sparkling. |
 | `snapshots/` | Your verified backups, one folder per backup time, with a manifest of file names and SHA-256 digests. |
-| `sessions/` | The planned end time and the result of the last backup checks for each project. |
+| `sessions/` | The planned end time and the result of the last backup checks for each project. While a backup or restore runs, `progress.json` holds the bytes sent, the total and the start time. It is removed when the transfer ends. |
 
 Sparkling never deletes these folders. Removing the app leaves your backups in place. To remove them, delete the `.labport` folder yourself.
 

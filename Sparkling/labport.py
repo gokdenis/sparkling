@@ -36,6 +36,44 @@ class SaveError(ValueError):
         self.kind = kind
 
 
+class Metered:
+    """Counts bytes on the local end of a transfer for progress reports.
+
+    Data passes unchanged. A failing report never interrupts the transfer.
+    """
+
+    def __init__(self, stream, kind, total, report):
+        self.stream, self.kind, self.total, self.report = stream, kind, total, report
+        self.done = 0
+        self.started = time.time()
+        self.notify()
+
+    def notify(self):
+        try:
+            self.report(self.kind, min(self.done, self.total), self.total, self.started)
+        except Exception:
+            pass
+
+    def counted(self, data):
+        self.done += len(data)
+        self.notify()
+        return data
+
+    def read(self, size=-1):
+        return self.counted(self.stream.read(size))
+
+    def readline(self, size=-1):
+        return self.counted(self.stream.readline(size))
+
+    def write(self, data):
+        written = self.stream.write(data)
+        self.counted(data)
+        return written
+
+    def flush(self):
+        self.stream.flush()
+
+
 def snapshot_file(path, manifest, name):
     """Location of one project file inside a local snapshot.
 
@@ -205,6 +243,8 @@ class Workspace:
         self.saved_metadata = None
         self.selection = agent.DEFAULT_SCOPE
         self.extras = []
+        # Optional progress callback: report(kind, done, total, started).
+        self.progress = None
 
     def process(self, action, target=None, selection=None, **options):
         if self.watch_end is not None and time.time() >= self.watch_end:
@@ -397,8 +437,12 @@ except (OSError, ValueError, EOFError) as error:
                                     f'{free:,} available. Free space and retry. Existing backups kept.')
                         proc.stdin.write(json.dumps(sorted(wanted)).encode())
                         proc.stdin.close()
+                        incoming = proc.stdout
+                        size = sum(records[n][1] for n in wanted)
+                        if self.progress and size:
+                            incoming = Metered(incoming, 'backup', size, self.progress)
                         received = agent.receive(
-                            proc.stdout, root, allow_empty=True, selection=self.selection,
+                            incoming, root, allow_empty=True, selection=self.selection,
                             place=lambda n: stage / 'stored' / escaped[n] if n in escaped else root / n)
                     if proc.wait():
                         raise ValueError('Remote save failed. Existing snapshots were kept.')
@@ -492,7 +536,12 @@ except (OSError, ValueError, EOFError) as error:
                     with p.stdin:
                         p.stdin.write(agent.content_digest(manifest['files']))
                         kept = manifest.get('stored', {})
-                        agent.send(path / 'files', p.stdin, selection=selection,
+                        outgoing = p.stdin
+                        if self.progress:
+                            size = sum(f.stat().st_size for folder in ('files', 'stored')
+                                       for f in (path / folder).rglob('*') if f.is_file())
+                            outgoing = Metered(outgoing, 'restore', size, self.progress)
+                        agent.send(path / 'files', outgoing, selection=selection,
                                    executables=manifest.get('executables'),
                                    extra=[(n, path / 'stored' / kept[n]) for n in sorted(kept)])
                     if p.wait():

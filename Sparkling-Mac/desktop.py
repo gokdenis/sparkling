@@ -165,6 +165,29 @@ class Desktop:
         self.status={'state':'offline'}
         self.due=self.scan=float('inf')
         self.ready=False
+        self.reported=0.0
+
+    def progress(self,kind,done,total,started):
+        """Share transfer progress. The status poll reads it from memory. During a
+        request from the window the bridge is busy, so the local reader reads the file."""
+        now=time.time()
+        if done<total and now-self.reported<.5:
+            return
+        self.reported=now
+        info=dict(kind=kind,done=done,total=total,started=started,updated=now)
+        self.status['transfer']=info
+        folder=reader.checked(core.STATE/'sessions')
+        folder.mkdir(mode=0o700,parents=True,exist_ok=True)
+        draft=reader.checked(folder/'.progress.tmp')
+        draft.write_text(json.dumps(info))
+        os.replace(draft,folder/reader.PROGRESS)
+
+    def progress_done(self):
+        self.status.pop('transfer',None)
+        try:
+            reader.checked(core.STATE/'sessions'/reader.PROGRESS).unlink(missing_ok=True)
+        except (OSError,ValueError):
+            pass
 
     def connect(self,q):
         require(not self.c,'End the current session first.')
@@ -280,6 +303,7 @@ class Desktop:
             profile=profiles[0]
             original.c['profile']=profile
             original.watch_end=self.end
+            original.progress=self.progress
         elif mode=='resume':
             previous=core.Workspace(dict(self.c,project=source),core.STATE)
             if previous.list():
@@ -299,6 +323,7 @@ class Desktop:
                     'Review the extra packages on the latest backup before continuing.')
         w=core.Workspace(dict(self.c,project=target,profile=profile),core.STATE)
         w.extras=extras
+        w.progress=self.progress
         w.selection=transfer.saved_scope(saved)
         reader.checked(core.STATE)
         reader.checked(reader.checked(core.STATE/'snapshots')/target)
@@ -310,6 +335,8 @@ class Desktop:
                 original.restore(q['stamp'],None if source==target else target)
             except (ValueError,OSError,EOFError) as error:
                 raise Problem(RESTORE_PROBLEMS.get(getattr(error,'kind',None),RESTORE_PROBLEMS['remote']))
+            finally:
+                self.progress_done()
         elif mode=='new':
             require(not w.list(),'That history exists. Select a backup or use another name.')
             require(w.process('new').wait()==0,'Creation failed. Check SSH or use an unused project name.')
@@ -391,7 +418,10 @@ class Desktop:
                 t.record.update(pending=count,scope='possible changes' if count else 'remote metadata unchanged')
                 self.status.update(pending=count,state='connected',issue='')
             else:
-                stamp=self.w.save()
+                try:
+                    stamp=self.w.save()
+                finally:
+                    self.progress_done()
                 successful=time.time()
                 final=now>=t.final
                 t.record.update(snapshot=stamp,last_ok=successful,scope='saved at last check',
