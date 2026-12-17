@@ -1,14 +1,14 @@
-# Sparkling 0.9.2 for Windows x64
+# Sparkling 0.10 for Windows x64 · preview
 
-Development build for the Windows pilot. The Windows window, native file dialogs and live SSH workflow still need verification on a Windows PC.
+The installer is built and tested on every change on GitHub's Windows machines: install, two launches of the service, reinstall and removal with backups left intact. The window, native file dialogs and a live SSH session have not been checked on a Windows PC yet, and the installer is not signed.
 
-## First launch
+## Install
 
-1. Use a Windows x64 machine with Python 3.12 x64 and its py launcher, .NET Framework 4.8 and Edge WebView2 Runtime. Direct SSH also needs the Windows OpenSSH Client.
-2. Extract **the entire ZIP** into a short, writable folder under your own account. Double-click **Sparkling.cmd**. The first launch builds an isolated .runtime environment from the included wheels and compiles the fingerprint prompt helper locally. Keep the folder in place.
+1. Use Windows 10 or 11 on x64 with .NET Framework 4.8 and the Edge WebView2 Runtime. Both come with current Windows 11. Setup checks them and says what to install if one is missing. Direct SSH also needs the Windows OpenSSH Client.
+2. Download **Sparkling-0.10.0-Windows-x64-Setup.exe** from the [release page](https://github.com/gokdenis/sparkling/releases/tag/v0.10.0) and run it. Windows SmartScreen warns because the installer is not signed yet: choose **More info**, then **Run anyway**. Sparkling installs for your account only, without administrator rights, and brings its own Python. A desktop shortcut is optional.
 3. Choose **Try sample project**. Select the middle version and the latest version. Compare the two graphs. **Copy to PC** saves an editable copy in a new folder. **Back to my projects** returns to your personal history.
 
-If setup stops, check the prerequisites and folder permissions. If school policies block the launcher, ask IT to review it. This package has no publisher signature. Keep the backup folder under %USERPROFILE%\\.labport when moving or removing the application.
+If school policies block the installer, ask IT to review it. Updating or uninstalling Sparkling keeps your backups in %USERPROFILE%\\.labport. Developers can still run the portable ZIP with **Sparkling.cmd**, which needs Python 3.12 x64.
 
 On Windows 11 the window uses a dark title bar, rounded corners and Mica. Windows 10 gets the dark title bar where supported. This styling has not been checked on a Windows PC yet.
 

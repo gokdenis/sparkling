@@ -1,10 +1,10 @@
-# Sparkling 0.9.2 for Mac
+# Sparkling 0.10 for Mac
 
 Sparkling keeps verified copies of your coursework on your Mac across time-limited DGX sessions. A reservation, campus VPN access and a ready Direct SSH account come from your school.
 
-## Install the Mac pilot
+## Install
 
-Extract the release ZIP, drag Sparkling.app to Applications and open it. The 0.9.2 pilot uses the Python from Apple’s Command Line Tools: install them if prompted, then reopen Sparkling. From 0.10 Sparkling carries its own Python and needs no Apple developer tools. The offline sample works without a reservation.
+Open the [disk image](https://github.com/gokdenis/sparkling/releases/download/v0.10.0/Sparkling-0.10.0-Mac.dmg), drag Sparkling to Applications and open it. It needs an Apple silicon Mac with macOS 13 or later and nothing else: Sparkling is notarized by Apple and carries its own Python. To update, replace the app. Your backups stay where they are. The offline sample works without a reservation.
 
 ## Try the sample offline
 
@@ -62,8 +62,7 @@ The preview shows saved PNG and text without running notebook code. HTML and wid
 
 ## If something goes wrong
 
-- **Sparkling needs repair** (0.10) — The app’s own Python helper is missing or damaged, usually after a partial copy. Install Sparkling again from the original download. Backups live in ~/.labport and are not affected.
-- **One more step on this Mac** (0.9.2) — A new Mac may not have Apple's Command Line Tools, which provide Python. Choose **Install Python tools**, finish Apple's installer, then **Try again**. No Terminal is needed.
+- **Sparkling needs repair** — The app’s own Python helper is missing or damaged, usually after a partial copy. Install Sparkling again from the original download. Backups live in ~/.labport and are not affected.
 - **Connection not established** — The message names the next step. *Did not answer* means VPN or a reservation that has not started. *Address was not found* means the address or VPN. *Did not accept your key* means the username or key file. *Not accepting SSH yet* means the account is still being prepared. Use **Review settings** to correct your SSH address or local end time. Usernames with dots, such as jan.kowalski, are accepted.
 - **Setup failed** — The message names the cause when the DGX reports it: a full disk, a package that cannot be installed (remove it in **Packages**), missing python3-venv (ask lab staff) or no internet access from the DGX. Your project and backups stay in place. Choose **Retry setup**.
 - **JupyterLab did not open** — The message names the cause. *Not installed yet* needs **Retry setup**. *DGX disk is full* needs space on the DGX. *Cannot reach the DGX* means VPN or an ended reservation. *Could not get a free port* is retried automatically up to three times. Your project files are unchanged in every case.
@@ -77,7 +76,7 @@ The preview shows saved PNG and text without running notebook code. HTML and wid
 
 ## Requirements
 
-Pilot for Apple silicon, targeting macOS 13 or later. From 0.10 the app runs its local services with a private Python 3.13 inside the bundle: a signed helper, `SparklingWorker`, starts only the reader, the session service or the SSH fingerprint check and accepts no other command. The 0.9.2 pilot still uses /usr/bin/python3 from Apple's Command Line Tools. Building needs [uv](https://docs.astral.sh/uv/), which downloads the checksummed runtime once, or `SPARKLING_PYTHON_HOME` pointing at a standalone CPython 3.13 for macOS arm64. A clean Mac without developer tools has not been tested yet. Also requires OpenSSH and a remote Python 3.9+ for the starter profile or 3.10+ for notebooks, with venv and package versions compatible with the bundled profile. Tested on the development Mac with temporary devices and a loopback SSH server. The 0.9.0 desktop service passed an assisted campus recovery test across two reservations on the same DGX. A student trial through the full Mac interface and a second physical host are still pending. It does not include Windows support.
+Apple silicon with macOS 13 or later. The app runs its local services with a private Python 3.13 inside the bundle: a signed helper, `SparklingWorker`, starts only the reader, the session service or the SSH fingerprint check and accepts no other command. Version 0.9.2 and earlier used /usr/bin/python3 from Apple's Command Line Tools. Building needs [uv](https://docs.astral.sh/uv/), which downloads the checksummed runtime once, or `SPARKLING_PYTHON_HOME` pointing at a standalone CPython 3.13 for macOS arm64. A clean Mac without developer tools has not been tested yet. Also requires OpenSSH and a remote Python 3.9+ for the starter profile or 3.10+ for notebooks, with venv and package versions compatible with the bundled profile. Tested on the development Mac with temporary devices and a loopback SSH server. The 0.9.0 desktop service passed an assisted campus recovery test across two reservations on the same DGX. A student trial through the full Mac interface and a second physical host are still pending. The Windows version is a separate app with the same interface, see [Windows](../Sparkling-Windows/README.md).
 
 On macOS 26 and later the sidebar uses Liquid Glass. Earlier versions show the standard sidebar material. With Reduce transparency turned on, the sidebar is solid. Drag the window by the top of the sidebar or the top edge of the window. Run `bash shots.sh` to regenerate the images in [docs/images](../docs/images) from the app itself.
 

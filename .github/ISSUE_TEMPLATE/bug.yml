@@ -1,0 +1,35 @@
+name: Problem report
+description: Something did not work as expected
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Thank you. Please leave out host names, user names, IP addresses, SSH keys, tokens and reservation details. A screenshot of Sparkling's message is often enough.
+  - type: dropdown
+    id: platform
+    attributes:
+      label: Computer
+      options: [Mac, Windows]
+    validations:
+      required: true
+  - type: input
+    id: version
+    attributes:
+      label: Sparkling version
+      placeholder: 0.10.0
+    validations:
+      required: true
+  - type: textarea
+    id: steps
+    attributes:
+      label: What you did and what happened
+      description: Include the message Sparkling showed, word for word if you can.
+    validations:
+      required: true
+  - type: dropdown
+    id: data
+    attributes:
+      label: Is any work missing?
+      options: [No, Possibly, Yes]
+    validations:
+      required: true

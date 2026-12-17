@@ -1,6 +1,6 @@
 # Sparkling release plan
 
-Published pilot: [0.9.2 Mac build 9](https://github.com/gokdenis/sparkling/releases/tag/v0.9.2-mac.9). Developer ID signed, notarized, downloaded again and checked with Gatekeeper. The assisted two-reservation test used 0.9.0 on one physical DGX. Each milestone below has its own acceptance criteria.
+Current release: [0.10.0](https://github.com/gokdenis/sparkling/releases/tag/v0.10.0), a notarized Mac disk image and a Windows installer preview. The assisted two-reservation test used 0.9.0 on one physical DGX. Each milestone below has its own acceptance criteria.
 
 ## 0.10 · Installation and first launch
 

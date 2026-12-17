@@ -64,7 +64,7 @@ h2{font-size:16px;font-weight:590;letter-spacing:-.25px}
 .history button:after{content:'';position:absolute;left:11px;top:19px;background:var(--base);border:1.5px solid var(--quiet);height:7px;width:7px;border-radius:50%}
 .history button[aria-current]:after{background:var(--green);border-color:var(--green)}
 .history button:before{top:-42px;z-index:-1}.history{isolation:isolate}
-.history .where{font-size:13px;color:var(--quiet);margin-top:20px;padding:16px 0 0;border-top:1px solid var(--rule)}
+.history .where{font-size:13px;color:var(--quiet);margin-top:20px;padding:16px 0 0;border-top:1px solid var(--rule)}.history .where p{margin:0}.history .where p+p{margin-top:9px}
 .sheet{min-width:0}
 .sheet>.between{margin-bottom:15px}
 .sheet .positive{font-size:13px;gap:6px}
@@ -218,7 +218,7 @@ details[open]>summary:before{transform:rotate(45deg)}
 <body><div id="app"></div><dialog aria-labelledby="modalHeading"></dialog><div role="status" id="message"></div>
 <script>
 const $=s=>document.querySelector(s)
-const paths={folder:'M2 6a2 2 0 0 1 2-2h5l3 3h8a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2zM2 10h20',plus:'M4 12h16M12 4v16',check:'M4 12l5 5L20 6',down:'M6 9l6 6 6-6',right:'M9 6l6 6-6 6',up:'M6 15l6-6 6 6',close:'M5 5l14 14M19 5L5 19',monitor:'M3 4h18v13H3zM12 17v4M8 21h8',chip:'M5 5h14v14H5zM9 9h6v6H9zM9 2v3m6-3v3M9 19v3m6-3v3M2 9h3m-3 6h3M19 9h3m-3 6h3',book:'M5 3h15v18H5zM9 3v18M3 8h4m-4 8h4',file:'M5 2h10l4 4v16H5zM14 2v6h5M9 12h6m-6 4h6',help:'M22 12a10 10 0 1 1-20 0 10 10 0 1 1 20 0M9 9a3 3 0 1 1 5 2l-2 2v1m0 3v.1',info:'M22 12a10 10 0 1 1-20 0 10 10 0 1 1 20 0M12 11v5m0-9v.1',clock:'M22 12a10 10 0 1 1-20 0 10 10 0 1 1 20 0M12 6v6l4 2',arrow:'M4 12h16m-6-6 6 6-6 6',shield:'M12 2l9 4v6q-1 6-9 10Q4 18 3 12V6zM8 12l3 3 5-6',restore:'M4 11a8 8 0 1 1 1 6M4 5v6h6m6-3v5l3 2'}
+const paths={folder:'M2 6a2 2 0 0 1 2-2h5l3 3h8a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2zM2 10h20',plus:'M4 12h16M12 4v16',check:'M4 12l5 5L20 6',down:'M6 9l6 6 6-6',right:'M9 6l6 6-6 6',up:'M6 15l6-6 6 6',close:'M5 5l14 14M19 5L5 19',monitor:'M3 4h18v13H3zM12 17v4M8 21h8',chip:'M5 5h14v14H5zM9 9h6v6H9zM9 2v3m6-3v3M9 19v3m6-3v3M2 9h3m-3 6h3M19 9h3m-3 6h3',book:'M5 3h15v18H5zM9 3v18M3 8h4m-4 8h4',file:'M5 2h10l4 4v16H5zM14 2v6h5M9 12h6m-6 4h6',help:'M22 12a10 10 0 1 1-20 0 10 10 0 1 1 20 0M9 9a3 3 0 1 1 5 2l-2 2v1m0 3v.1',info:'M22 12a10 10 0 1 1-20 0 10 10 0 1 1 20 0M12 11v5m0-9v.1',clock:'M22 12a10 10 0 1 1-20 0 10 10 0 1 1 20 0M12 6v6l4 2',arrow:'M4 12h16m-6-6 6 6-6 6',shield:'M12 2l9 4v6q-1 6-9 10Q4 18 3 12V6zM8 12l3 3 5-6',disk:'M3 13h18v6H3zM3 13l3-8h12l3 8M7 16h.1',restore:'M4 11a8 8 0 1 1 1 6M4 5v6h6m6-3v5l3 2'}
 paths.refresh='M20 6v5h-5M4 18v-5h5M4 9a8 8 0 0 1 14-3l2 5M4 13l2 5a8 8 0 0 0 14-3'
 paths.left='M15 5l-7 7 7 7'
 paths.open='M14 4h6v6m0-6L10 14M10 5H5a1 1 0 0 0-1 1v13a1 1 0 0 0 1 1h13a1 1 0 0 0 1-1v-5'
@@ -347,8 +347,8 @@ function historyList(){
   const selected=row.id===entry.id
   return date+btn('version'+i,'<span><time>'+clock+'</time>'+(label?'<small>'+label+'</small>':'')+'</span>'+(selected?icon('right'):''),'','title="'+esc(row.local)+'" '+(selected?'aria-current="true"':''))
  }).join('')
- const used=project.bytes==null?'':'<p class="small usage" title="Unchanged files are shared between backups on APFS disks and counted once.">'+count(project.entries.length,'backup')+' · '+amount(project.bytes)+' on this Mac</p>'
- return '<section class="history"><h2>Backup history</h2>'+rows+'<div class="where flex">'+icon('monitor')+'Local time</div>'+used+'</section>'
+ const used=project.bytes==null?'':'<p class="flex usage" title="Space used on this Mac. Unchanged files are shared between backups on APFS disks and counted once.">'+icon('disk')+count(project.entries.length,'backup')+' · '+amount(project.bytes)+'</p>'
+ return '<section class="history"><h2>Backup history</h2>'+rows+'<div class="where"><p class="flex">'+icon('monitor')+'Local time</p>'+used+'</div></section>'
 }
 function preview(){
  const {pages,reason,skipped}=detail.preview
