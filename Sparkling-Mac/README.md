@@ -97,6 +97,7 @@ Development builds are signed locally and open without a warning only on the Mac
    ```sh
    SPARKLING_SIGN="Developer ID Application: YOUR NAME (YOUR_TEAM_ID)" bash build.sh
    SPARKLING_NOTARY=sparkling-notary bash package.sh
+   SPARKLING_NOTARY=sparkling-notary bash dmg.sh
    ```
 
-`build.sh` adds the hardened runtime and a secure timestamp. `package.sh` submits the ZIP, staples the ticket to the app, zips it again and stops unless Gatekeeper reports a notarized Developer ID. The password and the certificate stay in your keychain and never enter the repository.
+`build.sh` adds the hardened runtime and a secure timestamp. `package.sh` submits the ZIP, staples the ticket to the app, zips it again and stops unless Gatekeeper reports a notarized Developer ID. `dmg.sh` builds the disk image students open: Sparkling.app, a shortcut to Applications and the app icon on the volume. With `SPARKLING_NOTARY` it notarizes and staples the app first, then signs, notarizes and staples the disk image. It mounts the result, compares it with the build, runs the private runtime and asks Gatekeeper about the image and about a quarantined copy of the app, as after a download. Without the variables it makes an unsigned image for local checks. The password and the certificate stay in your keychain and never enter the repository.

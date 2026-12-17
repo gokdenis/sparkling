@@ -4,7 +4,7 @@ Published pilot: [0.9.2 Mac build 9](https://github.com/gokdenis/sparkling/relea
 
 ## 0.10 · Installation and first launch
 
-- Apple silicon DMG with Applications shortcut and a private Python runtime. *The private runtime is in the app on the install-0.10 branch: all offline Mac checks pass and the release archive is checked for links outside the app. DMG and clean-Mac test open.* Verify the app, disk image, ticket, checksum, launch and offline sample. Test a clean Mac without developer tools and a supported older macOS.
+- Apple silicon DMG with Applications shortcut and a private Python runtime. *Done on the install-0.10 branch: private runtime and a 12 MB notarized DMG. Apple accepted the app and the image, Gatekeeper accepts both, and all eight window scenarios pass with the Developer ID signature and hardened runtime. Open: a clean Mac without developer tools, a supported older macOS and a download from GitHub.* Verify the app, disk image, ticket, checksum, launch and offline sample. Test a clean Mac without developer tools and a supported older macOS.
 - Windows x64 per-user installer with a private runtime, precompiled SSH helper, Start menu and optional desktop shortcuts. Check WebView2, .NET and OpenSSH, and give actionable instructions. Test install, second launch, upgrade and removal without touching backups. Verify the publisher signature before stable distribution.
 - Test both on school-managed machines under standard accounts. Record startup times. Keep Intel Mac support outside the initial target.
 

@@ -47,4 +47,6 @@ jobs:
           name: windows-x64-unsigned-test
           path: Sparkling-Windows/.build/*Setup.exe
           if-no-files-found: error
+          # .build starts with a dot, which upload-artifact skips unless asked.
+          include-hidden-files: true
           retention-days: 7
