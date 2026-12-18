@@ -1,19 +1,11 @@
-# Sparkling · CLI for desktop 0.9.2
+# Sparkling 0.10.0 · Engine and command line
 
-This directory contains the Python engine and command-line interface, based on the 0.7 development series. The [Mac application](../Sparkling-Mac/README.md) includes its own copy of this engine.
-
-**A portable AI workspace for temporary GPU environments.**
+The desktop apps share this Python engine. For the packaged interface start with the [Mac](../Sparkling-Mac/README.md) or [Windows](../Sparkling-Windows/README.md) guide. The commands below run from a source checkout with a separate Python installation.
 
 Keep a local project history, rebuild your Python environment and continue
 on your next reservation. You can use NVIDIA Sync for monitoring and editor
 shortcuts independently. Sparkling uses OpenSSH directly. Its core file
 workflow needs no AI Workbench service, Docker or administrator rights.
-
-
-Take a student project from one temporary GPU reservation to the next.
-Sparkling runs on your laptop. It streams regular files over OpenSSH and stores
-versioned snapshots locally. No persistent server agent or administrator
-account is needed for file transfer.
 
 For compatibility, the previous command and the existing ~/.labport backup and settings paths still work.
 
@@ -226,7 +218,7 @@ python3 sparkling.py watch 45 --interval 10 --scan 60
   If the final save fails, use list and inspect before choosing a restore ID.
   A later manual save appears in list, not in this report.
 
-## Desktop preferences in 0.9
+## Desktop preferences
 
 The CLI reads the latest verified backup preferences for saves and previews. Change the data, checkpoint and model selection in the desktop app. Older histories default to datasets and training files enabled, GGUF and SafeTensors disabled. A restore always uses the complete selected snapshot. The science profile adds pandas. The pytorch profile uses the [PyTorch CUDA 13 wheel index](https://download.pytorch.org/whl/cu130/torch/). Prepare and resume ask before reinstalling additional pinned packages. Review all pins first.
 

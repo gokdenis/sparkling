@@ -1,10 +1,10 @@
-# Sparkling 0.10 for Mac
+# Sparkling 0.10.0 for Mac
 
 Sparkling keeps verified copies of your coursework on your Mac across time-limited DGX sessions. A reservation, campus VPN access and a ready Direct SSH account come from your school.
 
 ## Install
 
-Open the [disk image](https://github.com/gokdenis/sparkling/releases/download/v0.10.0/Sparkling-0.10.0-Mac.dmg), drag Sparkling to Applications and open it. It needs an Apple silicon Mac with macOS 13 or later and nothing else: Sparkling is notarized by Apple and carries its own Python. To update, replace the app. Your backups stay where they are. The offline sample works without a reservation.
+Open the [disk image](https://github.com/gokdenis/sparkling/releases/download/v0.10.0/Sparkling-0.10.0-Mac.dmg), drag Sparkling to Applications and open it. It needs an Apple silicon Mac with macOS 13 or later and includes Python. The app and image are signed with Developer ID and notarized by Apple. Compare the disk image's SHA-256 with the [release checksum](https://github.com/gokdenis/sparkling/releases/tag/v0.10.0) if you need to verify the download. To update, replace the app. Your backups stay where they are. The offline sample works without a reservation.
 
 ## Try the sample offline
 

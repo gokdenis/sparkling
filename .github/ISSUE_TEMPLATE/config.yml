@@ -1,5 +1,5 @@
 blank_issues_enabled: false
 contact_links:
   - name: Security issue
-    url: https://github.com/gokdenis/sparkling/security/advisories/new
-    about: Report vulnerabilities privately.
+    url: https://github.com/gokdenis/sparkling/blob/main/SECURITY.md
+    about: Read how to request a private contact before sharing details.

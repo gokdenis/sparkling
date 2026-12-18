@@ -18,7 +18,9 @@ Sparkling stores its backup history in the `.labport` folder in your home folder
 | `snapshots/` | Your verified backups, one folder per backup time, with a manifest of file names and SHA-256 digests. |
 | `sessions/` | The planned end time and the result of the last backup checks for each project. While a backup or restore runs, `progress.json` holds the bytes sent, the total and the start time. It is removed when the transfer ends. |
 
-Sparkling never deletes these folders. Removing the app leaves your backups in place. To remove them, delete the `.labport` folder yourself.
+Uninstalling the app leaves this history in place. Deleting `.labport` removes local versions, session records and preferences. First verify a separate copy of anything you need. Exported folders have their own lifecycle. A folder managed by a sync service may be uploaded according to that service’s settings.
+
+Keep credentials outside the project. Filename exclusions such as `.env` and `.ssh` cannot detect secrets embedded in code, notebook outputs or other project files. Treat history and exports as sensitive. The verification hashes do not encrypt them.
 
 ## What Sparkling does not do
 

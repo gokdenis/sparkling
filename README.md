@@ -6,7 +6,7 @@
 
 <p align="center">
   <b>Your DGX Spark reservation ends. Your work stays.</b><br>
-  A desktop app that keeps notebook projects across time-limited GPU reservations,<br>
+  Version 0.10.0 is a preview. This desktop app keeps notebook projects across time-limited GPU reservations,<br>
   with verified backups on your own computer and guided restore in your next session.
 </p>
 
@@ -87,16 +87,16 @@ Sparkling does that part for you. Connect once, work in JupyterLab as usual, and
 
 No reservation, VPN or account needed.
 
-1. **Mac** (Apple silicon, macOS 13 or later): [download the disk image](https://github.com/gokdenis/sparkling/releases/download/v0.10.0/Sparkling-0.10.0-Mac.dmg), open it and drag **Sparkling** to **Applications**. The app is signed and notarized by Apple and carries everything it needs.
+1. **Mac** (Apple silicon, macOS 13 or later): [download the disk image](https://github.com/gokdenis/sparkling/releases/download/v0.10.0/Sparkling-0.10.0-Mac.dmg), open it and drag **Sparkling** to **Applications**. The app is signed with Developer ID, notarized by Apple and includes Python.
 2. Open Sparkling and choose **Try sample project**.
 3. Pick a time in **Backup history**. The oldest version only has notes. Open the latest and use the arrows to compare the saved plots.
 4. Choose **Copy to Mac** to recover an editable folder. The sample is separate from your own projects.
 
-**Windows preview** (x64, Windows 10 or 11): run the setup from the [release page](https://github.com/gokdenis/sparkling/releases/tag/v0.10.0). It installs for your account only, without administrator rights, and brings its own Python. The installer is not signed yet, so Windows SmartScreen asks first: choose **More info**, then **Run anyway**. See the [Windows guide](Sparkling-Windows/README.md).
+**Windows x64 preview** · [Download Setup](https://github.com/gokdenis/sparkling/releases/tag/v0.10.0) for Windows 10 build 19041 or later, including Windows 11. The installer includes Python and runs per user. It is unsigned. Review the [Windows guide](Sparkling-Windows/README.md) before installing.
 
 ## In a reservation
 
-Connect to the campus VPN, choose **Connect to DGX**, enter your SSH address and the reservation end time, and verify the device fingerprint once. Create a project with Notebook, Python starter, Data science or PyTorch, then **Open JupyterLab**. **Import course file → Add Signal-lab.ipynb** starts a [moving-average experiment](Sparkling/Signal-lab.ipynb). The GPU profile includes a CUDA check.
+Connect to the campus VPN, choose **Connect to DGX** and enter your SSH address and local end time. Check the device fingerprint with your provider. Choose Notebook, Data science or PyTorch for **Open JupyterLab**. Data science and PyTorch offer **Import course file → Add Signal-lab.ipynb**, a [moving-average experiment](Sparkling/Signal-lab.ipynb). Python starter is for terminal work.
 
 Sparkling backs up on your interval and once more before the end. **Back up now** is always there. **Backup options** shows file sizes and lets you choose which datasets, training files and model formats to keep. In the next reservation, **Restore project** brings back the files and prepares the environment again.
 
@@ -129,15 +129,15 @@ Files saved inside the project folder, in the groups you choose. Save open edito
 
 | | |
 |---|---|
-| **On real hardware** | Two reservations on the same DGX Spark over the campus VPN. After a VPN drop, automatic backup caught the pending edit, all seven files matched their SHA-256 digests in a fresh folder, and CUDA training resumed where it stopped. |
+| **On real hardware** | The assisted 0.9.0 test used two reservations on the same DGX Spark over the campus VPN. After a VPN drop, automatic backup caught the pending edit, all seven files matched their SHA-256 digests in a fresh folder, and CUDA training resumed where it stopped. |
 | **Distribution** | The Mac app and disk image are Developer ID signed, notarized and stapled, so they also open offline. A private Python runtime replaces Apple's developer tools. |
-| **Automated tests** | More than 160 offline tests for the backup engine, the Mac service and the Windows bridge, plus eight scenarios that click through the real app window, including keyboard focus and WCAG contrast. Every push builds the Windows installer on GitHub and installs, reopens, reinstalls and removes it while checking that backups stay intact. |
+| **Automated tests** | More than 160 offline tests for the backup engine, the Mac service and the Windows bridge, plus eight scenarios that click through the real app window, including keyboard focus and WCAG contrast. Every push builds the Windows installer on GitHub and installs it, launches the service twice, reinstalls and removes it while checking that backups stay intact. |
 | **Still open** | A Windows PC and a school-managed machine, a second physical DGX, larger projects over the campus network and an unassisted student trial. See the [release plan](docs/roadmap.md). |
 
 ## Documentation
 
 - [Mac guide](Sparkling-Mac/README.md) and [Windows guide](Sparkling-Windows/README.md): first session, backup options, troubleshooting
-- [Privacy](PRIVACY.md): everything Sparkling stores and sends
+- [Privacy](PRIVACY.md): local storage and network use
 - [Changelog](CHANGELOG.md) · [Release plan](docs/roadmap.md) · [Security](SECURITY.md)
 - [Presentation](https://gokdenis.github.io/sparkling/presentation.html): arrow keys to move, F for full screen
 - [Command line and engine](Sparkling/README.md)
@@ -162,13 +162,8 @@ For a signed and notarized release, see [Signed release](Sparkling-Mac/README.md
 <details>
 <summary><b>Windows installer</b></summary>
 
-The installer is built on Windows x64 with Python 3.12, .NET Framework 4.8 and Inno Setup 6. The [installer workflow](.github/workflows/install.yml) shows every step and runs on each push.
+Follow the [two-stage Windows build](docs/windows-build.md) or use the [installer workflow](.github/workflows/install.yml). Linux prepares the sample project before Windows builds and tests the installer.
 
-```powershell
-cd Sparkling-Windows
-python -B build_installer.py
-.\test_install.ps1
-```
 </details>
 
 <details>

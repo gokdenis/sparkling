@@ -4,7 +4,7 @@ body:
   - type: markdown
     attributes:
       value: |
-        Thank you. Please leave out host names, user names, IP addresses, SSH keys, tokens and reservation details. A screenshot of Sparkling's message is often enough.
+        Thank you. Please leave out host names, user names, IP addresses, SSH keys, tokens and reservation details. Redact screenshots and error messages. For security concerns, request private contact without posting details.
   - type: dropdown
     id: platform
     attributes:
@@ -23,7 +23,7 @@ body:
     id: steps
     attributes:
       label: What you did and what happened
-      description: Include the message Sparkling showed, word for word if you can.
+      description: Describe the error after removing sensitive details.
     validations:
       required: true
   - type: dropdown
